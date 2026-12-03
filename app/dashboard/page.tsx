@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
@@ -145,7 +146,7 @@ function LoginScreen({ onLogin }: { onLogin: (phone: string) => void }) {
 
         <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid rgba(255,255,255,.06)", textAlign: "center" }}>
           <p className="mono" style={{ fontSize: 11, color: "#4a4236" }}>Not registered yet?</p>
-          <a href="/#sellers" style={{ color: G, fontSize: 12, textDecoration: "none" }}>Register your business on Peza →</a>
+          <Link href="/#sellers" style={{ color: G, fontSize: 12, textDecoration: "none" }}>Register your business on Peza →</Link>
         </div>
       </div>
     </div>
@@ -557,7 +558,7 @@ function Dashboard({ phone }: { phone: string }) {
             <div style={{ textAlign: "center", padding: 80 }}>
               <div style={{ fontFamily: "Instrument Serif,serif", fontStyle: "italic", fontSize: 28, color: "#e8e4dc", marginBottom: 12 }}>Business not found</div>
               <p style={{ fontFamily: "DM Mono,monospace", fontSize: 12, color: "#8a7f6e", marginBottom: 24 }}>Your WhatsApp number isn&apos;t registered on Peza yet.</p>
-              <a href="/#sellers" style={{ display: "inline-flex", alignItems: "center", gap: 10, background: G, color: "#000", padding: "14px 24px", borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Register Your Business →</a>
+              <Link href="/#sellers" style={{ display: "inline-flex", alignItems: "center", gap: 10, background: G, color: "#000", padding: "14px 24px", borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Register Your Business →</Link>
             </div>
           ) : (
             <>
