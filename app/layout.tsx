@@ -10,13 +10,13 @@ export const metadata: Metadata = {
     template: "%s | Peza Zambia",
   },
   description:
-    "Peza is Zambia's leading e-commerce and WhatsApp commerce platform. Shop local businesses in Lusaka, Ndola, Kitwe & across Zambia. Pay with Airtel Money. No app needed — shop straight from WhatsApp.",
+    "Peza is Zambia's leading e-commerce and WhatsApp commerce platform. Shop local businesses in Lusaka, Ndola, Kitwe & across Zambia. Pay cash on delivery; mobile money coming soon. No app needed — shop straight from WhatsApp.",
   keywords: [
     "Zambia online shopping",
     "buy online Zambia",
     "Zambia ecommerce",
     "Lusaka online market",
-    "Airtel Money shopping",
+    "cash on delivery Zambia",
     "WhatsApp commerce Zambia",
     "Zambian marketplace",
     "buy sell Zambia",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     siteName: "Peza",
     title: "Peza — Buy. Sell. Connect. Zambia's #1 Commerce Platform",
     description:
-      "Shop local Zambian businesses on WhatsApp & online. Pay with Airtel Money. Browse thousands of products from Lusaka, Ndola, Kitwe and beyond.",
+      "Shop local Zambian businesses on WhatsApp & online. Pay cash on delivery. Browse thousands of products from Lusaka, Ndola, Kitwe and beyond.",
     images: [
       {
         url: "/og-image.png",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Peza — Zambia's #1 Commerce Platform",
     description:
-      "Buy & sell on WhatsApp. Shop local Zambian businesses. Pay with Airtel Money.",
+      "Buy & sell on WhatsApp. Shop local Zambian businesses. Pay cash on delivery.",
     images: ["/og-image.png"],
     creator: "@PezaZambia",
     site: "@PezaZambia",

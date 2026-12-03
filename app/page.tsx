@@ -150,11 +150,11 @@ export default function Home() {
           </h1>
 
           <p style={{ fontSize: "clamp(15px,2vw,19px)", lineHeight: 1.8, color: "rgba(232,228,220,.6)", maxWidth: 580, margin: "0 auto 24px", opacity: 0, animation: "fadeUp .8s .5s forwards" }}>
-            Zambia&apos;s first AI-powered commerce platform. Shop local businesses, list products, get paid via Airtel Money — all through WhatsApp.
+            Zambia&apos;s first AI-powered commerce platform. Shop local businesses and list products — all through WhatsApp. Pay cash on delivery; mobile money coming soon.
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 32, opacity: 0, animation: "fadeUp .8s .6s forwards" }}>
-            {["Marketplace", "Chat Commerce", "Trusted Deals", "Airtel Money", "Delivery"].map((p) => (
+            {["Marketplace", "Chat Commerce", "Trusted Deals", "Cash on Delivery", "Delivery"].map((p) => (
               <span key={p} className="mono" style={{ fontSize: 10, letterSpacing: 2, textTransform: "uppercase", padding: "5px 14px", borderRadius: 20, border: "1px solid rgba(200,134,10,.25)", color: "rgba(200,134,10,.65)" }}>{p}</span>
             ))}
           </div>
@@ -182,7 +182,7 @@ export default function Home() {
         <div className="rv">
           <span className="mono" style={{ fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", color: G, display: "block", marginBottom: 12 }}>The Peza Experience</span>
           <h2 className="serif" style={{ fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, marginBottom: 20 }}>Your shop lives in your customer&apos;s chat</h2>
-          <p style={{ fontSize: 15, lineHeight: 1.8, color: "#8a7f6e", marginBottom: 32 }}>Imagine ordering groceries from a Soweto Market vendor, listing your farm produce for buyers across Zambia, and getting paid via Airtel Money — all through a single WhatsApp conversation.</p>
+          <p style={{ fontSize: 15, lineHeight: 1.8, color: "#8a7f6e", marginBottom: 32 }}>Imagine ordering groceries from a Soweto Market vendor, listing your farm produce for buyers across Zambia, and receiving orders — all through a single WhatsApp conversation.</p>
           <a href="#waitlist" style={{ display: "inline-flex", alignItems: "center", gap: 10, background: G, color: "#000", padding: "14px 28px", borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Join Early Access →</a>
         </div>
         <div className="rv d2" style={{ width: 256, margin: "0 auto", background: "#151515", borderRadius: 38, padding: 13, boxShadow: "0 60px 120px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.07)", position: "relative" }}>
@@ -227,7 +227,7 @@ export default function Home() {
             {[
               { e: "🛒", t: "SME Commerce", d: "Any Zambian business gets a WhatsApp storefront.", b: "Phase 1", c: G },
               { e: "📱", t: "USSD Access", d: "Full Peza experience via USSD on any basic phone.", b: "Phase 1", c: "#f472b6" },
-              { e: "💳", t: "Mobile Payments", d: "Airtel Money and MTN MoMo integrated.", b: "Phase 1", c: G },
+              { e: "💳", t: "Mobile Money", d: "Airtel Money and MTN MoMo — Coming Soon. Cash on Delivery today.", b: "Phase 2", c: G },
               { e: "🌾", t: "AgriMarket", d: "Farmers list produce, buyers bid, live market prices.", b: "Phase 1", c: "#2de070" },
               { e: "🚛", t: "Freight Booking", d: "Book a truck from Lusaka to Ndola or Livingstone.", b: "Phase 2", c: "#00c9a7" },
               { e: "📈", t: "Price Broadcasting", d: "Real-time commodity prices pushed to subscribers.", b: "Phase 2", c: "#4da6ff" },
@@ -279,9 +279,9 @@ export default function Home() {
           <div>
             <span className="rv mono" style={{ fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", color: "#C1440E", display: "block", marginBottom: 12 }}>For Sellers</span>
             <h2 className="rv serif" style={{ fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, marginBottom: 16 }}>Your storefront is already in your customers&apos; phones</h2>
-            <p className="rv" style={{ fontSize: 15, lineHeight: 1.8, color: "#8a7f6e", marginBottom: 28 }}>17 million Zambians are on WhatsApp. Peza puts your business there — catalogue, orders, and Airtel Money payments. No website needed.</p>
+            <p className="rv" style={{ fontSize: 15, lineHeight: 1.8, color: "#8a7f6e", marginBottom: 28 }}>17 million Zambians are on WhatsApp. Peza puts your business there — catalogue, orders, and cash-on-delivery sales. No website needed.</p>
             <ul className="rv" style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 }}>
-              {["Free to join — first 50 SMEs pay nothing for 3 months", "Full WhatsApp catalogue — unlimited products with images", "Instant order notifications — never miss a sale", "Airtel Money collected automatically — no cash handling", "Web dashboard — manage store, track orders, analytics"].map((b) => (
+              {["Free to join — first 50 SMEs pay nothing for 3 months", "Full WhatsApp catalogue — unlimited products with images", "Instant order notifications — never miss a sale", "Cash on Delivery today — mobile money payments coming soon", "Web dashboard — manage store, track orders, analytics"].map((b) => (
                 <li key={b} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 14, color: "#8a7f6e", lineHeight: 1.6 }}>
                   <span style={{ width: 20, height: 20, borderRadius: 5, background: "rgba(200,134,10,.18)", color: G, fontSize: 11, fontWeight: 700, flexShrink: 0, marginTop: 2, display: "flex", alignItems: "center", justifyContent: "center" }}>✓</span>{b}
                 </li>

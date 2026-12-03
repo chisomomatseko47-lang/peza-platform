@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Blog — Zambia Commerce & Business Tips",
-  description: "Read the latest tips, stories and insights about buying and selling in Zambia. Learn how to grow your business with Peza, Airtel Money, and WhatsApp commerce.",
+  description: "Read the latest tips, stories and insights about buying and selling in Zambia. Learn how to grow your business with Peza and WhatsApp commerce.",
   openGraph: {
     title: "Peza Blog — Zambia Commerce & Business Tips",
     description: "Tips and stories for Zambian entrepreneurs and shoppers.",
@@ -31,9 +31,9 @@ const POSTS: BlogPost[] = [
   {
     id: 1, slug: "how-to-start-selling-online-zambia",
     title: "How to Start Selling Online in Zambia in 2025",
-    excerpt: "Everything you need to know to list your first product, accept Airtel Money payments, and reach buyers across Lusaka, Ndola and Kitwe.",
+    excerpt: "Everything you need to know to list your first product, take cash-on-delivery orders, and reach buyers across Lusaka, Ndola and Kitwe.",
     category: "Seller Guides", author: "Peza Team", date: "June 1, 2025", readTime: "6 min read", emoji: "🏪",
-    tags: ["selling", "Zambia", "Airtel Money", "WhatsApp"],
+    tags: ["selling", "Zambia", "cash on delivery", "WhatsApp"],
   },
   {
     id: 3, slug: "top-selling-products-zambia-2025",
