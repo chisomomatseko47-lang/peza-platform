@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
+import { trackingUrl } from '@/lib/tracking'
 
 // ── Env ───────────────────────────────────────────────────────────────────────
 const INFOBIP_API_KEY = process.env.INFOBIP_API_KEY!
@@ -946,10 +947,12 @@ async function handleCheckoutConfirm(phone: string, cart: CartItem[], ctx: Recor
     return acc
   }, {})
   const orderIds: string[] = []
+  const trackLinks: string[] = []
   for (const [bizId, items] of Object.entries(bizGroups)) {
     const order = await createOrder(customer.id, bizId, items, address, paymentMethod)
     if (order) {
       orderIds.push(order.id.slice(0, 8).toUpperCase())
+      if (order.tracking_token) trackLinks.push(trackingUrl(order.tracking_token))
       const biz = await db().from('businesses').select('whatsapp_number,name').eq('id', bizId).single()
       if (biz.data?.whatsapp_number) {
         const orderItems = items.map(i => `• ${i.name} x${i.qty} (K${i.price * i.qty})`).join('\n')
@@ -974,7 +977,10 @@ async function handleCheckoutConfirm(phone: string, cart: CartItem[], ctx: Recor
   } else if (paymentMethod === 'cash_on_delivery') {
     paymentLine = `💵 *Cash on Delivery selected.*\nHave the exact amount ready for the rider on delivery.`
   }
-  return `🎉 *Order Placed!*\n${divider}\nOrder ID: #${orderIds[0]}\nTotal: *K${total}*\nDelivery: ${address}\n${divider}\n${paymentLine}\n${rewardLine}\nZikomo! 🙏 Type *menu* to continue.`
+  const trackLine = trackLinks.length
+    ? `\n📍 *Track your order live:*\n${trackLinks.join('\n')}\n`
+    : ''
+  return `🎉 *Order Placed!*\n${divider}\nOrder ID: #${orderIds.join(', #')}\nTotal: *K${total}*\nDelivery: ${address}\n${divider}\n${paymentLine}\n${rewardLine}${trackLine}\nZikomo! 🙏 Type *menu* to continue.`
 }
 
 // FEATURE: airtime/data rewards — logs the reward; actual disbursement needs
@@ -1035,11 +1041,16 @@ async function trackOrders(phone: string) {
   if (!customer) return `No orders found.\n\nType *1* to start shopping! 🛒\n\nType *menu* to continue.`
   const orders = await getOrders(customer.id)
   if (!orders.length) return `No orders yet! 🛍\n\nType *1* to browse shops and place your first order!\n\nType *menu* to continue.`
-  const statusEmoji: Record<string, string> = { pending: '⏳', confirmed: '✅', preparing: '👨‍🍳', ready: '📦', delivered: '✅', cancelled: '❌' }
-  const list = orders.slice(0, 3).map((o: { id: string; status: string; total_amount: number; created_at: string; businesses: { name: string } | null }) => {
+  const statusEmoji: Record<string, string> = { pending: '⏳', confirmed: '✅', preparing: '👨‍🍳', ready: '📦', out_for_delivery: '🛵', delivered: '✅', cancelled: '❌' }
+  const statusText: Record<string, string> = { out_for_delivery: 'on the way' }
+  const list = orders.slice(0, 3).map((o: { id: string; status: string; total_amount: number; created_at: string; tracking_token?: string | null; rider_name?: string | null; businesses: { name: string } | null }) => {
     const biz = o.businesses
     const bizName = biz ? biz.name : 'Unknown'
-    return `${statusEmoji[o.status] || '📦'} #${o.id.slice(0, 8).toUpperCase()}\n   ${bizName} — K${o.total_amount}\n   Status: *${o.status}*\n   ${new Date(o.created_at).toLocaleDateString('en-ZM')}`
+    const live = o.tracking_token && o.status !== 'delivered' && o.status !== 'cancelled'
+      ? `\n   📍 Live map: ${trackingUrl(o.tracking_token)}`
+      : ''
+    const rider = o.rider_name && o.status === 'out_for_delivery' ? `\n   Rider: ${o.rider_name}` : ''
+    return `${statusEmoji[o.status] || '📦'} #${o.id.slice(0, 8).toUpperCase()}\n   ${bizName} — K${o.total_amount}\n   Status: *${statusText[o.status] || o.status}*${rider}\n   ${new Date(o.created_at).toLocaleDateString('en-ZM')}${live}`
   }).join('\n\n')
   return `📦 *Your Recent Orders*\n${divider}\n${list}\n${divider}\nType *menu* to continue.`
 }
