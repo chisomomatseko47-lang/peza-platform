@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
+import { maskPhone, safeEqual } from '@/lib/security'
 import { trackingUrl } from '@/lib/tracking'
 
 // ── Env ───────────────────────────────────────────────────────────────────────
@@ -22,7 +23,7 @@ PERSONALITY:
 ZAMBIA CONTEXT:
 - Major cities: Lusaka, Kitwe, Ndola, Livingstone, Chipata, Kabwe, Solwezi
 - Key markets: Soweto Market, City Market, Kamwala, Chisokone (Kitwe)
-- Mobile money: Airtel Money (+260 97x) and MTN MoMo (+260 96x)
+- Payments: Cash on Delivery only for now. Airtel Money and MTN MoMo are coming soon
 - Common crops: maize, soya, groundnuts, sunflower, cassava, tomatoes, onions
 - Farming areas: Mkushi, Mazabuka, Choma, Monze, Kabwe corridor
 
@@ -30,7 +31,8 @@ RULES:
 - NEVER make up product prices or stock levels
 - ALWAYS suggest typing 0 to go back or menu for main menu
 - If unsure, ask a clarifying question
-- For payments, ALWAYS remind user to have Airtel Money ready`
+- Orders are Cash on Delivery only: the customer pays in Kwacha (K) when the order arrives. Airtel Money and MTN MoMo are coming soon
+- NEVER say money is collected automatically, NEVER ask for a mobile money PIN, NEVER ask the customer to send money to any number`
 
 // ── Infobip Send ──────────────────────────────────────────────────────────────
 // FEATURE: offline/retry queue — if Infobip reports the send failed (or the
@@ -476,15 +478,15 @@ async function handle(phone: string, raw: string): Promise<string> {
       return `⚠️ Please enter a valid delivery address.\n\nExample:\n*Plot 45 Kabangwe Road, Lusaka*\nor\n*Collect from merchant*\n\nType your address 👇`
     }
     await setConv(phone, { state: 'CHECKOUT_PAYMENT', context: { ...ctx, address: input } })
-    return `💳 *How will you pay?*\n${divider}\n1. Airtel Money\n2. MTN Money\n3. Cash on Delivery\n${divider}\nReply with a number 👇`
+    return `💵 *Payment*\n${divider}\n1. Cash on Delivery\n   Pay in Kwacha when your order arrives and you have seen your goods.\n\nAirtel Money & MTN MoMo: coming soon\n${divider}\nReply *1* to continue 👇`
   }
 
   // FEATURE: cash on delivery — a third payment option alongside the two
   // mobile money rails, since not every buyer wants to pay upfront on WhatsApp.
   if (state === 'CHECKOUT_PAYMENT') {
-    const methods: Record<string, string> = { '1': 'airtel_money', '2': 'mtn_money', '3': 'cash_on_delivery' }
+    const methods: Record<string, string> = { '1': 'cash_on_delivery' }
     const method = methods[msg]
-    if (!method) return `Please reply with 1, 2, or 3.\n\n1. Airtel Money\n2. MTN Money\n3. Cash on Delivery`
+    if (!method) return `Airtel Money and MTN MoMo are coming soon.\n\nReply *1* to continue with Cash on Delivery.`
     await setConv(phone, { state: 'CHECKOUT_CONFIRM', context: { ...ctx, paymentMethod: method } })
     const total = cart.reduce((s, i) => s + i.price * i.qty, 0)
     const items = cart.map(i => `• ${i.name} x${i.qty} = K${i.price * i.qty}`).join('\n')
@@ -667,7 +669,7 @@ async function handle(phone: string, raw: string): Promise<string> {
     // FIX: Use `input` to preserve location casing (e.g. "Soweto Market, Lusaka").
     if (input.length < 3) return `⚠️ Please enter a valid location.\n\nExample: *Soweto Market, Lusaka*\n\nType your location 👇${back}`
     await setConv(phone, { state: 'SELLER_AIRTEL', context: { ...ctx, location: input } })
-    return `✅ Location: *${input}*\n\n💳 *Airtel Money number for payments?*\n\nThis is how customers pay you!\n\nExample: *0971234567*\n(or type *SKIP* if you don't have one yet)${back}`
+    return `✅ Location: *${input}*\n\n💳 *Airtel Money number for future payouts?*\n\nOptional. Payouts are not active yet.\n\nExample: *0971234567*\n(or type *SKIP* if you don't have one yet)${back}`
   }
 
   if (state === 'SELLER_AIRTEL') {
@@ -939,7 +941,8 @@ async function handleCheckoutConfirm(phone: string, cart: CartItem[], ctx: Recor
   const customer = await getCustomer(phone)
   if (!customer) return 'Error finding your account. Type *menu* to restart.'
   const address = ctx.address as string
-  const paymentMethod = (ctx.paymentMethod as string) || 'airtel_money'
+  // Launch: Cash on Delivery is the only live method, even for sessions that started earlier.
+  const paymentMethod = 'cash_on_delivery'
   const isFirstOrder = (await getOrders(customer.id, 1)).length === 0
   const bizGroups = cart.reduce((acc: Record<string, CartItem[]>, item) => {
     if (!acc[item.businessId]) acc[item.businessId] = []
@@ -971,12 +974,10 @@ async function handleCheckoutConfirm(phone: string, cart: CartItem[], ctx: Recor
   }
   const rewardLine = isFirstOrder ? `\n🎁 First order bonus: K5 airtime coming your way!\n` : ''
 
-  let paymentLine = `💳 *Pay via Airtel Money:*\nDial *115# → Send Money → Pay Bill\nMerchant will contact you shortly!`
-  if (paymentMethod === 'mtn_money') {
-    paymentLine = `💳 *Pay via MTN Money:*\nDial *303# → Send Money → Pay Bill\nMerchant will contact you shortly!`
-  } else if (paymentMethod === 'cash_on_delivery') {
-    paymentLine = `💵 *Cash on Delivery selected.*\nHave the exact amount ready for the rider on delivery.`
-  }
+  const paymentLine = `💵 *Cash on Delivery.*
+Pay in Kwacha when your order arrives and you have seen your goods.
+Airtel Money & MTN MoMo are coming soon.
+The seller will contact you shortly!`
   const trackLine = trackLinks.length
     ? `\n📍 *Track your order live:*\n${trackLinks.join('\n')}\n`
     : ''
@@ -1079,7 +1080,7 @@ async function startSellerOnboarding(phone: string) {
     return `🏪 *${existing.name}* is already on Peza!\n\n📊 Manage your store:\npeza.africa/dashboard\n\nType *menu* to continue.`
   }
   await setConv(phone, { state: 'SELLER_NAME', context: {} })
-  return `🏪 *Register on Peza*\n${divider}\n✅ Free for 12 months\n✅ WhatsApp storefront\n✅ Airtel Money payments\n✅ Dashboard & analytics\n${divider}\nLet's set up your store!\n\nWhat is your *business name*?\n\nExample: *Mama Grace Grocery Store*\n\nType it now 👇\n\nType *0* to go back`
+  return `🏪 *Register on Peza*\n${divider}\n✅ Free for 12 months\n✅ WhatsApp storefront\n✅ Cash on Delivery orders\n✅ Dashboard & analytics\n${divider}\nLet's set up your store!\n\nWhat is your *business name*?\n\nExample: *Mama Grace Grocery Store*\n\nType it now 👇\n\nType *0* to go back`
 }
 
 async function myAccount(phone: string) {
@@ -1151,9 +1152,20 @@ async function uploadInboundImage(mediaUrl: string, phone: string): Promise<stri
 
 // ── POST handler ──────────────────────────────────────────────────────────────
 export async function POST(request: NextRequest) {
+  // Optional shared secret: when INFOBIP_WEBHOOK_SECRET is set, every call must carry it.
+  const expectedSecret = process.env.INFOBIP_WEBHOOK_SECRET
+  if (expectedSecret) {
+    const supplied = request.headers.get('x-webhook-secret') || request.headers.get('x-infobip-signature')
+    if (!safeEqual(supplied, expectedSecret)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  let body: any
   try {
-    const body = await request.json()
-    console.log('📥 Infobip webhook received — raw body:', JSON.stringify(body))
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+  try {
+    console.log('📥 Infobip webhook received, results:', Array.isArray(body?.results) ? body.results.length : (body?.event ?? 'unknown'))
 
     // Infobip can deliver inbound WhatsApp events in either the results-array
     // shape ({ results: [{ from, message: { type, text } }] }) or the older
@@ -1171,6 +1183,7 @@ export async function POST(request: NextRequest) {
         }] : [])
 
     for (const result of results) {
+     try {
       const from = result?.from || result?.sender
       const msgType = String(
         result?.message?.type ||
@@ -1197,7 +1210,7 @@ export async function POST(request: NextRequest) {
           continue
         }
         message = transcript
-        console.log(`🎙️ [${from}] transcribed: ${message}`)
+        console.log(`🎙️ [${maskPhone(from)}] voice note transcribed`)
       }
 
       // FEATURE: product photos — inbound image messages. Same caveat as
@@ -1209,7 +1222,7 @@ export async function POST(request: NextRequest) {
           continue
         }
         message = `__IMAGE_URL__:${publicUrl}`
-        console.log(`📸 [${from}] photo uploaded: ${publicUrl}`)
+        console.log(`📸 [${maskPhone(from)}] photo uploaded`)
       }
 
       // FEATURE: WhatsApp catalog orders — arrive as a distinct message type
@@ -1223,17 +1236,21 @@ export async function POST(request: NextRequest) {
       }
 
       if (!from || !message) {
-        console.log('⚠️ Could not extract message text — raw result:', JSON.stringify(result))
+        console.log('⚠️ Could not extract message text from an inbound result')
         continue
       }
-      console.log(`📱 [${from}]: ${message}`)
+      console.log(`📱 [${maskPhone(from)}] message received (${String(message).length} chars)`)
       const reply = await handle(from, message)
       await send(from, reply)
+     } catch (err) {
+      // One bad message must not fail the whole batch (the provider would retry all of it).
+      console.error('Webhook message error:', err instanceof Error ? err.message : err)
+     }
     }
     return NextResponse.json({ status: 'ok' })
   } catch (err) {
-    console.error('Webhook error:', err)
-    return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+    console.error('Webhook error:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ status: 'ok' })
   }
 }
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Blog — Zambia Commerce & Business Tips",
-  description: "Read the latest tips, stories and insights about buying and selling in Zambia. Learn how to grow your business with Peza, Airtel Money, and WhatsApp commerce.",
+  description: "Read the latest tips, stories and insights about buying and selling in Zambia. Learn how to grow your business with Peza and WhatsApp commerce.",
   openGraph: {
     title: "Peza Blog — Zambia Commerce & Business Tips",
     description: "Tips and stories for Zambian entrepreneurs and shoppers.",
@@ -31,9 +31,9 @@ const POSTS: BlogPost[] = [
   {
     id: 1, slug: "how-to-start-selling-online-zambia",
     title: "How to Start Selling Online in Zambia in 2025",
-    excerpt: "Everything you need to know to list your first product, accept Airtel Money payments, and reach buyers across Lusaka, Ndola and Kitwe.",
+    excerpt: "Everything you need to know to list your first product, take cash-on-delivery orders, and reach buyers across Lusaka, Ndola and Kitwe.",
     category: "Seller Guides", author: "Peza Team", date: "June 1, 2025", readTime: "6 min read", emoji: "🏪",
-    tags: ["selling", "Zambia", "Airtel Money", "WhatsApp"],
+    tags: ["selling", "Zambia", "cash on delivery", "WhatsApp"],
   },
   {
     id: 3, slug: "top-selling-products-zambia-2025",
@@ -140,7 +140,7 @@ export default function BlogPage() {
 
         {/* Newsletter */}
         <div style={{ background: "linear-gradient(135deg, rgba(200,134,10,.08), rgba(26,107,48,.08))", border: "1px solid rgba(200,134,10,.2)", borderRadius: 20, padding: "48px 32px", textAlign: "center" }}>
-          <h2 style={{ color: GG, fontWeight: 800, fontSize: 26, marginBottom: 8 }}>Stay Ahead in Zambia's Market</h2>
+          <h2 style={{ color: GG, fontWeight: 800, fontSize: 26, marginBottom: 8 }}>Stay Ahead in Zambia&apos;s Market</h2>
           <p style={{ color: "#8a8a8a", marginBottom: 28 }}>Get weekly tips, deals and seller insights — delivered via WhatsApp.</p>
           <a href="https://wa.me/260570230160?text=Subscribe me to Peza updates!" target="_blank" rel="noreferrer"
             style={{ display: "inline-block", background: "#25D366", color: "#000", padding: "14px 32px", borderRadius: 12, fontWeight: 700, textDecoration: "none", fontSize: 15 }}>

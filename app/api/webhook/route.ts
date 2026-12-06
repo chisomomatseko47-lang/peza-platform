@@ -21,7 +21,7 @@ PERSONALITY:
 ZAMBIA CONTEXT:
 - Major cities: Lusaka, Kitwe, Ndola, Livingstone, Chipata, Kabwe, Solwezi
 - Key markets: Soweto Market, City Market, Kamwala, Chisokone (Kitwe)
-- Mobile money: Airtel Money (+260 97x) and MTN MoMo (+260 96x)
+- Payments: Cash on Delivery only for now. Airtel Money and MTN MoMo are coming soon
 - Common crops: maize, soya, groundnuts, sunflower, cassava, tomatoes, onions
 - Farming areas: Mkushi, Mazabuka, Choma, Monze, Kabwe corridor
 
@@ -29,7 +29,8 @@ RULES:
 - NEVER make up product prices or stock levels
 - ALWAYS suggest typing 0 to go back or menu for main menu
 - If unsure, ask a clarifying question
-- For payments, ALWAYS remind user to have Airtel Money ready`
+- Orders are Cash on Delivery only: the customer pays in Kwacha (K) when the order arrives. Airtel Money and MTN MoMo are coming soon
+- NEVER say money is collected automatically, NEVER ask for a mobile money PIN, NEVER ask the customer to send money to any number`
 
 // ── Infobip Send ──────────────────────────────────────────────────────────────
 async function send(to: string, msg: string) {
@@ -142,7 +143,7 @@ async function createOrder(customerId: string, businessId: string, cart: CartIte
     status: 'pending',
     total_amount: total,
     delivery_address: address,
-    payment_method: 'airtel_money',
+    payment_method: 'cash_on_delivery',
     items: cart
   }).select().single()
   return data
@@ -370,7 +371,7 @@ async function handle(phone: string, raw: string): Promise<string> {
     await setConv(phone, { state: 'CHECKOUT_CONFIRM', context: { ...ctx, address: input } })
     const total = cart.reduce((s, i) => s + i.price * i.qty, 0)
     const items = cart.map(i => `• ${i.name} x${i.qty} = K${i.price * i.qty}`).join('\n')
-    return `📋 *Order Summary*\n${divider}\n${items}\n${divider}\n*Total: K${total}*\n*Deliver to:* ${input}\n*Payment:* Airtel Money\n${divider}\nType *CONFIRM* to place order\nType *0* to cancel`
+    return `📋 *Order Summary*\n${divider}\n${items}\n${divider}\n*Total: K${total}*\n*Deliver to:* ${input}\n*Payment:* Cash on Delivery\n${divider}\nType *CONFIRM* to place order\nType *0* to cancel`
   }
 
   if (state === 'CHECKOUT_CONFIRM') {
@@ -548,7 +549,7 @@ async function handle(phone: string, raw: string): Promise<string> {
     // FIX: Use `input` to preserve location casing (e.g. "Soweto Market, Lusaka").
     if (input.length < 3) return `⚠️ Please enter a valid location.\n\nExample: *Soweto Market, Lusaka*\n\nType your location 👇${back}`
     await setConv(phone, { state: 'SELLER_AIRTEL', context: { ...ctx, location: input } })
-    return `✅ Location: *${input}*\n\n💳 *Airtel Money number for payments?*\n\nThis is how customers pay you!\n\nExample: *0971234567*\n(or type *SKIP* if you don't have one yet)${back}`
+    return `✅ Location: *${input}*\n\n💳 *Airtel Money number for future payouts?*\n\nOptional. Payouts are not active yet.\n\nExample: *0971234567*\n(or type *SKIP* if you don't have one yet)${back}`
   }
 
   if (state === 'SELLER_AIRTEL') {
@@ -699,7 +700,7 @@ async function handleCheckoutConfirm(phone: string, cart: CartItem[], ctx: Recor
   }
   await setConv(phone, { state: 'MAIN_MENU', cart: [], context: {} })
   const total = cart.reduce((s, i) => s + i.price * i.qty, 0)
-  return `🎉 *Order Placed!*\n${divider}\nOrder ID: #${orderIds[0]}\nTotal: *K${total}*\nDelivery: ${address}\n${divider}\n💳 *Pay via Airtel Money:*\nDial *115# → Send Money → Pay Bill\nMerchant will contact you shortly!\n\nZikomo! 🙏 Type *menu* to continue.`
+  return `🎉 *Order Placed!*\n${divider}\nOrder ID: #${orderIds[0]}\nTotal: *K${total}*\nDelivery: ${address}\n${divider}\n💵 *Cash on Delivery.*\nPay in Kwacha when your order arrives and you have seen your goods.\nAirtel Money & MTN MoMo are coming soon.\nThe seller will contact you shortly!\n\nZikomo! 🙏 Type *menu* to continue.`
 }
 
 // ── Helper functions ──────────────────────────────────────────────────────────
@@ -764,7 +765,7 @@ async function startSellerOnboarding(phone: string) {
     return `🏪 *${existing.name}* is already on Peza!\n\n📊 Manage your store:\npeza.africa/dashboard\n\nType *menu* to continue.`
   }
   await setConv(phone, { state: 'SELLER_NAME', context: {} })
-  return `🏪 *Register on Peza*\n${divider}\n✅ Free for 12 months\n✅ WhatsApp storefront\n✅ Airtel Money payments\n✅ Dashboard & analytics\n${divider}\nLet's set up your store!\n\nWhat is your *business name*?\n\nExample: *Mama Grace Grocery Store*\n\nType it now 👇\n\nType *0* to go back`
+  return `🏪 *Register on Peza*\n${divider}\n✅ Free for 12 months\n✅ WhatsApp storefront\n✅ Cash on Delivery orders\n✅ Dashboard & analytics\n${divider}\nLet's set up your store!\n\nWhat is your *business name*?\n\nExample: *Mama Grace Grocery Store*\n\nType it now 👇\n\nType *0* to go back`
 }
 
 async function myAccount(phone: string) {
