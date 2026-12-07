@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, Truck } from "lucide-react";
 import { HERO } from "@/data/homepage";
@@ -46,12 +47,12 @@ export default function HeroSection({ products }: { products: ShopProduct[] }) {
               Shop now
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-0.5" aria-hidden />
             </a>
-            <a
-              href="#sell"
+            <Link
+              href="/#sell"
               className="inline-flex h-14 items-center justify-center rounded-2xl border border-cream/25 px-5 sm:px-7 text-[16px] font-semibold text-cream transition hover:border-gold hover:text-amber"
             >
               Start selling
-            </a>
+            </Link>
           </div>
           {products.length ? (
             <div className="rise rise-3 mt-6 sm:hidden">

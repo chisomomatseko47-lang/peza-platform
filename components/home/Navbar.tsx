@@ -105,12 +105,12 @@ export default function Navbar() {
           >
             {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
-          <a
-            href="#sell"
+          <Link
+            href="/#sell"
             className="hidden h-11 items-center rounded-full border border-cream/25 px-4 text-[14px] font-semibold text-cream transition hover:border-gold hover:text-amber sm:inline-flex"
           >
             Start selling
-          </a>
+          </Link>
           <a
             href={shopLink("/shop", "nav")}
             className="inline-flex h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-[14px] font-bold text-obsidian shadow-[0_6px_20px_-8px_rgba(245,166,35,0.8)] transition hover:bg-amber"
@@ -206,14 +206,14 @@ export default function Navbar() {
             >
               Shop now
             </a>
-            <a
-              href="#sell"
+            <Link
+              href="/#sell"
               onClick={() => setOpen(false)}
               tabIndex={open ? 0 : -1}
               className="flex items-center justify-center rounded-2xl border border-cream/25 py-3.5 text-[16px] font-semibold text-cream"
             >
               Start selling
-            </a>
+            </Link>
             <a
               href={waLink()}
               target="_blank"
