@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, Plus } from "lucide-react";
 import { STORE_SPOTLIGHTS } from "@/data/catalog";
 import { shopLink } from "@/lib/site";
@@ -51,8 +52,8 @@ export default function BusinessDirectory() {
             </li>
           ))}
           <li>
-            <a
-              href="#sell"
+            <Link
+              href="/#sell"
               className="group flex h-full flex-col justify-between rounded-[var(--radius-card)] border-2 border-dashed border-gold/60 bg-ivory p-6 transition hover:border-gold hover:bg-cream"
             >
               <div>
@@ -67,7 +68,7 @@ export default function BusinessDirectory() {
               <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-bold text-ink">
                 Register your store <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
               </span>
-            </a>
+            </Link>
           </li>
         </ul>
       </div>

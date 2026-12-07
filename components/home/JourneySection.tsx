@@ -5,7 +5,7 @@ import { SectionHeading } from "./SectionHeading";
 
 const META = {
   shop: { Icon: ShoppingBag, href: shopLink("/shop", "journey_shop"), external: false, tint: "bg-gold text-obsidian" },
-  sell: { Icon: Store, href: "#sell", external: false, tint: "bg-espresso text-gold" },
+  sell: { Icon: Store, href: "/#sell", external: false, tint: "bg-espresso text-gold" },
   connect: { Icon: MessageCircle, href: waLink(), external: true, tint: "bg-emerald-ui text-white" },
 } as const;
 
