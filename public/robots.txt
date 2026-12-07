@@ -3,7 +3,6 @@
 
 User-agent: *
 Allow: /
-Allow: /shop
 Allow: /blog
 Allow: /blog/
 Allow: /dashboard
