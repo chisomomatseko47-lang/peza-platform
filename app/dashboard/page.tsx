@@ -1,12 +1,38 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-const sb = () => createClient(
+// The browser client is used ONLY for phone-OTP sign-in and the session.
+// All shop data goes through /api/dashboard/* (server, service_role), which
+// checks that the signed-in phone owns the business.
+let client: SupabaseClient | null = null;
+const sb = () => (client ??= createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+));
+
+class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
+/** Calls a dashboard API route with the merchant's session token. */
+async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const { data: { session } } = await sb().auth.getSession();
+  if (!session) throw new ApiError("Please log in again.", 401);
+  const r = await fetch(path, {
+    method: init.method || "GET",
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
+    },
+    body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    cache: "no-store",
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(d.error || "Something went wrong", r.status);
+  return d as T;
+}
 
 const G = "#C8860A";
 const GG = "#E8A020";
@@ -29,17 +55,16 @@ interface Product {
   id: string;
   name: string;
   price: number;
-  description: string;
   is_available: boolean;
-  category?: string;
+  image_url?: string | null;
 }
 
 interface Business {
   id: string;
   name: string;
-  category: string;
+  category: string | null;
   whatsapp_number: string;
-  location?: string;
+  location?: string | null;
   status: string;
 }
 
@@ -315,15 +340,10 @@ function DispatchForm({ order, onDone }: { order: Order; onDone: () => void }) {
   const submit = async () => {
     setSaving(true); setMsg(null);
     try {
-      const { data: { session } } = await sb().auth.getSession();
-      if (!session) throw new Error("Please log in again.");
-      const r = await fetch(`/api/orders/${order.id}/dispatch`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ riderName: name, riderPhone: phone }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Could not dispatch rider");
+      const d = await api<{ riderUrl: string; riderNotified: boolean; customerNotified: boolean }>(
+        `/api/orders/${order.id}/dispatch`,
+        { method: "POST", body: { riderName: name, riderPhone: phone } },
+      );
       setMsg({
         ok: true,
         riderUrl: d.riderUrl,
@@ -360,37 +380,35 @@ function DispatchForm({ order, onDone }: { order: Order; onDone: () => void }) {
 }
 
 // ── Products Tab ──────────────────────────────────────────────────────────────
-function ProductsTab({ products, businessId, onRefresh }: { products: Product[]; businessId: string; onRefresh: () => void }) {
+function ProductsTab({ products, onRefresh }: { products: Product[]; onRefresh: () => void }) {
   const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ name: "", price: "", description: "", category: "" });
+  const [form, setForm] = useState({ name: "", price: "" });
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setError("");
+    try { await fn(); onRefresh(); }
+    catch (e: unknown) { setError(e instanceof Error ? e.message : "Something went wrong"); }
+  };
 
   const saveProduct = async () => {
     if (!form.name || !form.price) return;
     setSaving(true);
-    await sb().from("products").insert({
-      business_id: businessId,
-      name: form.name,
-      price: parseFloat(form.price),
-      description: form.description,
-      category: form.category || "general",
-      is_available: true
+    await run(async () => {
+      await api("/api/dashboard/products", { method: "POST", body: { name: form.name, price: form.price } });
+      setForm({ name: "", price: "" });
+      setAdding(false);
     });
-    setForm({ name: "", price: "", description: "", category: "" });
-    setAdding(false);
     setSaving(false);
-    onRefresh();
   };
 
-  const toggleAvailable = async (id: string, current: boolean) => {
-    await sb().from("products").update({ is_available: !current }).eq("id", id);
-    onRefresh();
-  };
+  const toggleAvailable = (id: string, current: boolean) =>
+    run(() => api(`/api/dashboard/products/${id}`, { method: "PATCH", body: { is_available: !current } }));
 
   const deleteProduct = async (id: string) => {
     if (!confirm("Delete this product?")) return;
-    await sb().from("products").delete().eq("id", id);
-    onRefresh();
+    await run(() => api(`/api/dashboard/products/${id}`, { method: "DELETE" }));
   };
 
   return (
@@ -414,17 +432,14 @@ function ProductsTab({ products, businessId, onRefresh }: { products: Product[];
               </div>
             ))}
           </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ fontFamily: "DM Mono,monospace", fontSize: 11, color: "#4a4236", textTransform: "uppercase", letterSpacing: 1, display: "block", marginBottom: 6 }}>Description</label>
-            <input type="text" placeholder="Brief description..." value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
-              style={{ width: "100%", background: "#141414", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: "12px 14px", fontSize: 14, color: "#e8e4dc", fontFamily: "inherit", outline: "none" }} />
-          </div>
           <button onClick={saveProduct} disabled={saving}
             style={{ padding: "12px 24px", background: G, color: "#000", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 700, fontSize: 14, opacity: saving ? .7 : 1 }}>
             {saving ? "Saving..." : "Save Product"}
           </button>
         </div>
       )}
+
+      {error && <p style={{ fontFamily: "DM Mono,monospace", color: "#C1440E", fontSize: 12, marginBottom: 12 }}>{error}</p>}
 
       <div style={{ background: "#0f0f0f", border: "1px solid rgba(255,255,255,.06)", borderRadius: 16, overflow: "hidden" }}>
         {products.length === 0 ? (
@@ -433,7 +448,6 @@ function ProductsTab({ products, businessId, onRefresh }: { products: Product[];
           <div key={p.id} style={{ padding: "18px 24px", borderBottom: i < products.length - 1 ? "1px solid rgba(255,255,255,.04)" : "none", display: "flex", alignItems: "center", gap: 16 }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, color: p.is_available ? "#e8e4dc" : "#4a4236", fontWeight: 500, marginBottom: 3 }}>{p.name}</div>
-              {p.description && <div style={{ fontFamily: "DM Mono,monospace", fontSize: 11, color: "#8a7f6e" }}>{p.description}</div>}
             </div>
             <div style={{ fontFamily: "Instrument Serif,serif", fontStyle: "italic", fontSize: 22, color: G }}>K{p.price}</div>
             <button onClick={() => toggleAvailable(p.id, p.is_available)}
@@ -499,14 +513,20 @@ function BroadcastTab({ businessPhone }: { businessPhone: string }) {
 }
 
 // ── Settings Tab ──────────────────────────────────────────────────────────────
-function SettingsTab({ business, onSave }: { business: Business | null; onSave: (b: Partial<Business>) => void }) {
-  const [form, setForm] = useState({ name: business?.name || "", category: business?.category || "", location: business?.location || "", whatsapp_number: business?.whatsapp_number || "" });
+function SettingsTab({ business, onSave }: { business: Business | null; onSave: (b: { name: string; category: string; location: string }) => Promise<void> }) {
+  const [form, setForm] = useState({ name: business?.name || "", category: business?.category || "general", location: business?.location || "" });
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   const save = async () => {
-    await onSave(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setError("");
+    try {
+      await onSave(form);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Could not save settings");
+    }
   };
 
   const CATS = ["food", "fashion", "agriculture", "hardware", "beauty", "retail", "general"];
@@ -517,7 +537,14 @@ function SettingsTab({ business, onSave }: { business: Business | null; onSave: 
         <h2 style={{ fontFamily: "Instrument Serif,serif", fontStyle: "italic", fontSize: 24, color: "#e8e4dc", marginBottom: 24 }}>Store Settings</h2>
 
         <div style={{ display: "grid", gap: 16 }}>
-          {[["Business Name", "name", "text", "e.g. Mama Grace Grocery"], ["WhatsApp Number", "whatsapp_number", "tel", "+260 9XX XXX XXX"], ["Location / Area", "location", "text", "e.g. Soweto Market, Lusaka"]].map(([l, k, t, ph]) => (
+          <div>
+            <label style={{ fontFamily: "DM Mono,monospace", fontSize: 11, color: "#4a4236", textTransform: "uppercase", letterSpacing: 1, display: "block", marginBottom: 8 }}>WhatsApp Number</label>
+            <div style={{ background: "#0c0c0c", border: "1px solid rgba(255,255,255,.06)", borderRadius: 10, padding: "12px 14px", fontSize: 14, color: "#8a7f6e", fontFamily: "DM Mono,monospace" }}>
+              +{business?.whatsapp_number.replace(/\D/g, "")}
+            </div>
+            <div style={{ fontFamily: "DM Mono,monospace", fontSize: 10, color: "#4a4236", marginTop: 6 }}>This is your login and your shop&apos;s WhatsApp line. Contact Peza support to change it.</div>
+          </div>
+          {[["Business Name", "name", "text", "e.g. Mama Grace Grocery"], ["Location / Area", "location", "text", "e.g. Soweto Market, Lusaka"]].map(([l, k, t, ph]) => (
             <div key={k as string}>
               <label style={{ fontFamily: "DM Mono,monospace", fontSize: 11, color: "#4a4236", textTransform: "uppercase", letterSpacing: 1, display: "block", marginBottom: 8 }}>{l}</label>
               <input type={t as string} placeholder={ph as string} value={form[k as keyof typeof form]} onChange={(e) => setForm({ ...form, [k as string]: e.target.value })}
@@ -538,6 +565,7 @@ function SettingsTab({ business, onSave }: { business: Business | null; onSave: 
           style={{ marginTop: 24, padding: "13px 28px", background: saved ? "#2de070" : G, color: "#000", border: "none", borderRadius: 12, cursor: "pointer", fontWeight: 700, fontSize: 14, transition: "background .3s" }}>
           {saved ? "✓ Saved!" : "Save Changes"}
         </button>
+        {error && <p style={{ fontFamily: "DM Mono,monospace", color: "#C1440E", fontSize: 12, marginTop: 12 }}>{error}</p>}
       </div>
     </div>
   );
@@ -551,46 +579,37 @@ function Dashboard({ phone }: { phone: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [stats, setStats] = useState<Stats>({ orders_today: 0, revenue_today: 0, total_customers: 0, active_products: 0 });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const loadData = async () => {
-    const db = sb();
-    const { data: biz } = await db.from("businesses").select("*").eq("whatsapp_number", phone).single();
-    if (!biz) { setLoading(false); return; }
-    setBusiness(biz);
-
-    const [ordersRes, productsRes, customersRes] = await Promise.all([
-      db.from("bot_orders").select("*, customers(whatsapp_number, name)").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(50),
-      db.from("products").select("*").eq("business_id", biz.id).order("created_at", { ascending: false }),
-      db.from("customers").select("id").limit(1000),
-    ]);
-
-    const allOrders = ordersRes.data || [];
-    const allProducts = productsRes.data || [];
-    setOrders(allOrders);
-    setProducts(allProducts);
-
-    const today = new Date().toISOString().split("T")[0];
-    const todayOrders = allOrders.filter((o) => o.created_at?.startsWith(today));
-    setStats({
-      orders_today: todayOrders.length,
-      revenue_today: todayOrders.reduce((s: number, o: Order) => s + (o.total_amount || 0), 0),
-      total_customers: customersRes.data?.length || 0,
-      active_products: allProducts.filter((p: Product) => p.is_available).length,
-    });
+    try {
+      const d = await api<{ business: Business; orders: Order[]; products: Product[]; stats: Stats }>("/api/dashboard");
+      setBusiness(d.business);
+      setOrders(d.orders);
+      setProducts(d.products);
+      setStats(d.stats);
+      setLoadError("");
+    } catch (e: unknown) {
+      if (e instanceof ApiError && e.status === 404) setBusiness(null);
+      else setLoadError(e instanceof Error ? e.message : "Could not load your dashboard");
+    }
     setLoading(false);
   };
 
   useEffect(() => { loadData(); }, []);
 
   const updateOrderStatus = async (id: string, status: string) => {
-    await sb().from("bot_orders").update({ status }).eq("id", id);
+    try {
+      await api(`/api/dashboard/orders/${id}`, { method: "PATCH", body: { status } });
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : "Could not update order");
+    }
     loadData();
   };
 
-  const saveBusiness = async (updates: Partial<Business>) => {
-    if (!business) return;
-    await sb().from("businesses").update(updates).eq("id", business.id);
-    loadData();
+  const saveBusiness = async (updates: { name: string; category: string; location: string }) => {
+    const d = await api<{ business: Business }>("/api/dashboard/business", { method: "PATCH", body: updates });
+    setBusiness(d.business);
   };
 
   const logout = async () => { await sb().auth.signOut(); window.location.reload(); };
@@ -626,6 +645,11 @@ function Dashboard({ phone }: { phone: string }) {
             <div style={{ textAlign: "center", padding: 80 }}>
               <div style={{ fontFamily: "DM Mono,monospace", fontSize: 12, color: "#4a4236", letterSpacing: 2 }}>LOADING...</div>
             </div>
+          ) : loadError ? (
+            <div style={{ textAlign: "center", padding: 80 }}>
+              <p style={{ fontFamily: "DM Mono,monospace", fontSize: 12, color: "#C1440E", marginBottom: 16 }}>{loadError}</p>
+              <button onClick={() => { setLoading(true); loadData(); }} style={{ padding: "10px 20px", background: G, color: "#000", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 700 }}>Try again</button>
+            </div>
           ) : !business ? (
             <div style={{ textAlign: "center", padding: 80 }}>
               <div style={{ fontFamily: "Instrument Serif,serif", fontStyle: "italic", fontSize: 28, color: "#e8e4dc", marginBottom: 12 }}>Business not found</div>
@@ -636,7 +660,7 @@ function Dashboard({ phone }: { phone: string }) {
             <>
               {tab === "overview" && <OverviewTab stats={stats} orders={orders} />}
               {tab === "orders" && <OrdersTab orders={orders} onStatusChange={updateOrderStatus} onRefresh={loadData} />}
-              {tab === "products" && <ProductsTab products={products} businessId={business.id} onRefresh={loadData} />}
+              {tab === "products" && <ProductsTab products={products} onRefresh={loadData} />}
               {tab === "broadcast" && <BroadcastTab businessPhone={business.whatsapp_number} />}
               {tab === "settings" && <SettingsTab business={business} onSave={saveBusiness} />}
             </>
