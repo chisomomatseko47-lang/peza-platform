@@ -107,7 +107,7 @@ export default function TrackClient({ token }: { token: string }) {
         <div style={{ margin: "auto", padding: 24, textAlign: "center", maxWidth: 360 }}>
           <div style={{ fontSize: 42, marginBottom: 12 }}>📦</div>
           <p style={{ color: "#e8e4dc", fontSize: 16, lineHeight: 1.5 }}>{error}</p>
-          <a href="https://wa.me/260570230160" style={{ ...btn, display: "inline-block", marginTop: 16, textDecoration: "none" }}>Open Peza on WhatsApp</a>
+          <a href="https://wa.me/260573322357" style={{ ...btn, display: "inline-block", marginTop: 16, textDecoration: "none" }}>Open Peza on WhatsApp</a>
         </div>
       </main>
     );

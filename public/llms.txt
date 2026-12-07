@@ -1,0 +1,19 @@
+# Peza
+
+> Peza is a Zambian commerce platform built in Lusaka by Kivara Technologies. Shoppers buy from Zambian sellers on the web shop (shop.peza.africa) or inside WhatsApp, inspect their goods on delivery and pay cash on delivery. Businesses list products once and sell on both channels. Tagline: Buy. Sell. Connect.
+
+## Key facts
+- Payments: Cash on delivery in Zambian Kwacha (ZMW), paid after the customer has seen the goods. Airtel Money and MTN MoMo are coming soon.
+- Returns: wrong or damaged orders can be refused at the door at no cost; most items can be returned within 7 days of delivery for change of mind; refunds are paid within 7 days of the item reaching Peza. Policy: https://shop.peza.africa/returns
+- Delivery: rider delivery with live map tracking links sent on WhatsApp. Costs: https://shop.peza.africa/shipping
+- WhatsApp: send "Hi" to +260 57 332 2357 to open the Peza menu (shop, AgriMarket, market prices, sell on Peza). Languages: English, Nyanja, Bemba.
+- Categories: phones and electronics, beauty and perfume, fashion and watches, home and kitchen, groceries, baby and kids, agro and farm inputs, auto.
+- AgriMarket: farmers list produce (crop, quantity, location, price); buyers find listings; daily 7am price alerts on WhatsApp.
+- Selling: businesses register via the form at https://www.peza.africa/#sell or on WhatsApp. Pilot: the first 50 Lusaka SMEs pay nothing for 3 months.
+- Company: Kivara Technologies, Waterfalls, Lusaka, Zambia. Email contact@peza.africa (general) or sales@peza.africa (sales and sellers).
+
+## Links
+- Homepage: https://www.peza.africa/
+- Shop: https://shop.peza.africa/
+- About: https://shop.peza.africa/about
+- Blog: https://www.peza.africa/blog
