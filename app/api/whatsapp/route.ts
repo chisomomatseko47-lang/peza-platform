@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
 import { maskPhone, safeEqual } from '@/lib/security'
 import { trackingUrl } from '@/lib/tracking'
+import { serverDb } from '@/lib/supabase-server'
 
 // ── Env ───────────────────────────────────────────────────────────────────────
 const INFOBIP_API_KEY = process.env.INFOBIP_API_KEY!
@@ -103,10 +104,8 @@ function tr(key: keyof typeof STRINGS, lang: Lang) {
 }
 
 // ── DB helpers ────────────────────────────────────────────────────────────────
-const db = (): SupabaseClient => createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+// Server-side service_role client — the public anon key has no access to the bot tables.
+const db = (): SupabaseClient => serverDb()
 
 async function getConv(phone: string) {
   const { data } = await db().from('conversations').select('*').eq('whatsapp_number', phone).single()

@@ -1,20 +1,11 @@
 // Server-side helpers for live delivery tracking.
 // Only import from route handlers / server code — uses the service-role key.
-import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import { serverDb } from './supabase-server'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.peza.africa').replace(/\/$/, '')
 
-let cached: SupabaseClient | null = null
-export function trackingDb(): SupabaseClient {
-  if (cached) return cached
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) {
-    throw new Error('Live tracking needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set on the server')
-  }
-  cached = createClient(url, key, { auth: { persistSession: false } })
-  return cached
-}
+/** Server-side service_role client (shared with the bot). */
+export const trackingDb = serverDb
 
 export function newToken(bytes = 16): string {
   const arr = new Uint8Array(bytes)

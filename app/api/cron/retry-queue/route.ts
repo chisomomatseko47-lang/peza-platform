@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { serverDb } from '@/lib/supabase-server'
 import { cronAuthorized } from '@/lib/security'
 
 const INFOBIP_API_KEY = process.env.INFOBIP_API_KEY!
 const INFOBIP_BASE_URL = process.env.INFOBIP_BASE_URL!
 const INFOBIP_WA_NUMBER = process.env.INFOBIP_WHATSAPP_NUMBER!
 
-const db = () => createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+const db = () => serverDb()
 
 async function sendDirect(to: string, msg: string) {
   const r = await fetch(`https://${INFOBIP_BASE_URL}/whatsapp/1/message/text`, {
