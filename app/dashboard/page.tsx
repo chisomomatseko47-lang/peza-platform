@@ -19,6 +19,9 @@ interface Order {
   total_amount: number;
   delivery_address: string;
   payment_method: string;
+  tracking_token?: string | null;
+  rider_name?: string | null;
+  rider_phone?: string | null;
   customers?: { whatsapp_number: string; name?: string };
 }
 
@@ -249,9 +252,10 @@ function OverviewTab({ stats, orders }: { stats: Stats; orders: Order[] }) {
 }
 
 // ── Orders Tab ────────────────────────────────────────────────────────────────
-function OrdersTab({ orders, onStatusChange }: { orders: Order[]; onStatusChange: (id: string, status: string) => void }) {
-  const statusColor: Record<string, string> = { pending: "#4da6ff", confirmed: G, preparing: "#a78bfa", ready: "#2de070", delivered: "#2de070", cancelled: "#C1440E" };
-  const nextStatus: Record<string, string> = { pending: "confirmed", confirmed: "preparing", preparing: "ready", ready: "delivered" };
+function OrdersTab({ orders, onStatusChange, onRefresh }: { orders: Order[]; onStatusChange: (id: string, status: string) => void; onRefresh: () => void }) {
+  const statusColor: Record<string, string> = { pending: "#4da6ff", confirmed: G, preparing: "#a78bfa", ready: "#2de070", out_for_delivery: "#E8A020", delivered: "#2de070", cancelled: "#C1440E" };
+  const nextStatus: Record<string, string> = { pending: "confirmed", confirmed: "preparing", preparing: "ready", ready: "delivered", out_for_delivery: "delivered" };
+  const [dispatching, setDispatching] = useState<string | null>(null);
 
   return (
     <div>
@@ -280,9 +284,77 @@ function OrdersTab({ orders, onStatusChange }: { orders: Order[]; onStatusChange
                 → {nextStatus[o.status]}
               </button>
             )}
+            {["confirmed", "preparing", "ready", "out_for_delivery"].includes(o.status) && (
+              <button onClick={() => setDispatching(dispatching === o.id ? null : o.id)}
+                style={{ padding: "8px 16px", background: G, color: "#000", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "DM Mono,monospace", letterSpacing: .5, textTransform: "uppercase" }}>
+                🛵 {o.rider_name ? "Change rider" : "Send rider"}
+              </button>
+            )}
+            {o.rider_name && o.status !== "delivered" && (
+              <div style={{ width: "100%", fontFamily: "DM Mono,monospace", fontSize: 11, color: "#8a7f6e", display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <span>Rider: <b style={{ color: "#e8e4dc" }}>{o.rider_name}</b>{o.rider_phone ? ` · +${o.rider_phone}` : ""}</span>
+                {o.tracking_token && <a href={`/track/${o.tracking_token}`} target="_blank" rel="noreferrer" style={{ color: G }}>📍 Live map ↗</a>}
+              </div>
+            )}
+            {dispatching === o.id && <DispatchForm order={o} onDone={() => { setDispatching(null); onRefresh(); }} />}
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// ── Dispatch rider (live tracking) ────────────────────────────────────────────
+function DispatchForm({ order, onDone }: { order: Order; onDone: () => void }) {
+  const [name, setName] = useState(order.rider_name || "");
+  const [phone, setPhone] = useState(order.rider_phone ? `+${order.rider_phone}` : "");
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; riderUrl?: string } | null>(null);
+  const input: React.CSSProperties = { flex: 1, minWidth: 160, background: "#141414", border: "1px solid rgba(255,255,255,.1)", borderRadius: 10, padding: "10px 12px", fontSize: 14, color: "#e8e4dc", fontFamily: "inherit", outline: "none" };
+
+  const submit = async () => {
+    setSaving(true); setMsg(null);
+    try {
+      const { data: { session } } = await sb().auth.getSession();
+      if (!session) throw new Error("Please log in again.");
+      const r = await fetch(`/api/orders/${order.id}/dispatch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ riderName: name, riderPhone: phone }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Could not dispatch rider");
+      setMsg({
+        ok: true,
+        riderUrl: d.riderUrl,
+        text: d.riderNotified && d.customerNotified
+          ? "Rider and customer notified on WhatsApp."
+          : "Saved, but WhatsApp didn't send — share the rider link below manually.",
+      });
+      setTimeout(onDone, d.riderNotified ? 1500 : 30000);
+    } catch (e: unknown) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "Something went wrong" });
+    }
+    setSaving(false);
+  };
+
+  return (
+    <div style={{ width: "100%", background: "#0a0a0a", border: "1px solid rgba(200,134,10,.3)", borderRadius: 12, padding: 16 }}>
+      <div style={{ fontSize: 13, color: "#e8e4dc", marginBottom: 10 }}>The rider gets a link that shares their GPS; the customer watches them on a live map.</div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <input placeholder="Rider name" value={name} onChange={e => setName(e.target.value)} style={input} />
+        <input placeholder="Rider WhatsApp e.g. 0971234567" value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" style={input} />
+        <button onClick={submit} disabled={saving || !name || !phone}
+          style={{ padding: "10px 18px", background: G, color: "#000", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: saving || !name || !phone ? .6 : 1 }}>
+          {saving ? "Sending…" : "Dispatch"}
+        </button>
+      </div>
+      {msg && (
+        <div style={{ marginTop: 10, fontSize: 12, fontFamily: "DM Mono,monospace", color: msg.ok ? "#2de070" : "#C1440E" }}>
+          {msg.text}
+          {msg.riderUrl && <div style={{ marginTop: 6, color: "#8a7f6e", wordBreak: "break-all" }}>Rider link: <a href={msg.riderUrl} target="_blank" rel="noreferrer" style={{ color: G }}>{msg.riderUrl}</a></div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -487,7 +559,7 @@ function Dashboard({ phone }: { phone: string }) {
     setBusiness(biz);
 
     const [ordersRes, productsRes, customersRes] = await Promise.all([
-      db.from("orders").select("*, customers(whatsapp_number, name)").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(50),
+      db.from("bot_orders").select("*, customers(whatsapp_number, name)").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(50),
       db.from("products").select("*").eq("business_id", biz.id).order("created_at", { ascending: false }),
       db.from("customers").select("id").limit(1000),
     ]);
@@ -511,7 +583,7 @@ function Dashboard({ phone }: { phone: string }) {
   useEffect(() => { loadData(); }, []);
 
   const updateOrderStatus = async (id: string, status: string) => {
-    await sb().from("orders").update({ status }).eq("id", id);
+    await sb().from("bot_orders").update({ status }).eq("id", id);
     loadData();
   };
 
@@ -563,7 +635,7 @@ function Dashboard({ phone }: { phone: string }) {
           ) : (
             <>
               {tab === "overview" && <OverviewTab stats={stats} orders={orders} />}
-              {tab === "orders" && <OrdersTab orders={orders} onStatusChange={updateOrderStatus} />}
+              {tab === "orders" && <OrdersTab orders={orders} onStatusChange={updateOrderStatus} onRefresh={loadData} />}
               {tab === "products" && <ProductsTab products={products} businessId={business.id} onRefresh={loadData} />}
               {tab === "broadcast" && <BroadcastTab businessPhone={business.whatsapp_number} />}
               {tab === "settings" && <SettingsTab business={business} onSave={saveBusiness} />}
