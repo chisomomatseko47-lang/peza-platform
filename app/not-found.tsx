@@ -51,7 +51,7 @@ export default function NotFound() {
         </div>
         <div style={{ marginTop: 40, color: '#444', fontSize: 12 }}>
           Need help?{' '}
-          <a href="https://wa.me/260570230160" style={{ color: '#f5a623', fontWeight: 700 }}>Message us on WhatsApp</a>
+          <a href="https://wa.me/260573322357" style={{ color: '#f5a623', fontWeight: 700 }}>Message us on WhatsApp</a>
         </div>
       </div>
     </div>

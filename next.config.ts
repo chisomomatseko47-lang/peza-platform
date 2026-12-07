@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Product photos come from the shop catalogue's image hosts. next/image resizes them to
+    // phone-sized AVIF/WebP so a Kwacha-priced 4G data bundle goes further.
+    formats: ["image/avif", "image/webp"],
+    // Fewer breakpoints = smaller HTML (srcset) and fewer cached variants.
+    deviceSizes: [420, 640, 828, 1080, 1440],
+    imageSizes: [64, 96, 160, 256, 384],
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn3.take.app" },
+      { protocol: "https", hostname: "media.takealot.com" },
+    ],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
   async redirects() {
     return [
       {
