@@ -142,7 +142,7 @@ export default function BlogPage() {
         <div style={{ background: "linear-gradient(135deg, rgba(200,134,10,.08), rgba(26,107,48,.08))", border: "1px solid rgba(200,134,10,.2)", borderRadius: 20, padding: "48px 32px", textAlign: "center" }}>
           <h2 style={{ color: GG, fontWeight: 800, fontSize: 26, marginBottom: 8 }}>Stay Ahead in Zambia&apos;s Market</h2>
           <p style={{ color: "#8a8a8a", marginBottom: 28 }}>Get weekly tips, deals and seller insights — delivered via WhatsApp.</p>
-          <a href="https://wa.me/260570230160?text=Subscribe me to Peza updates!" target="_blank" rel="noreferrer"
+          <a href="https://wa.me/260573322357?text=Subscribe me to Peza updates!" target="_blank" rel="noreferrer"
             style={{ display: "inline-block", background: "#25D366", color: "#000", padding: "14px 32px", borderRadius: 12, fontWeight: 700, textDecoration: "none", fontSize: 15 }}>
             📲 Subscribe via WhatsApp
           </a>

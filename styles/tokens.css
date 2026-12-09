@@ -1,0 +1,106 @@
+/* ============================================================
+   PEZA design tokens — from the Peza Africa Brand Bible & Identity Kit (Dec 2026).
+   Exposed to Tailwind v4 via @theme, so `bg-espresso`, `text-gold`, `font-display` etc. work.
+   Contrast rules (WCAG AA):
+   - Gold (#F5A623) is a FILL colour on light canvases; text on gold is Obsidian (11:1).
+     Gold as text only on Obsidian/Espresso.
+   - Emerald (#168A2E) is for fills/buttons (white text on it ≈ 4.5:1 at bold sizes) and icons.
+     Small TEXT on Ivory/white uses Emerald Deep (#0D5C1E, 7.9:1) — Emerald itself is only 4.1:1.
+   - Copper (#D93800) carries white bold text (4.6:1) for tags only.
+   ============================================================ */
+
+@theme {
+  --color-obsidian: #050505;
+  --color-espresso: #2b1b0e;
+  --color-espresso-2: #3a2614;
+  --color-gold: #f5a623;
+  --color-amber: #ffd166;
+  --color-gold-deep: #c67100;
+  --color-emerald: #168a2e;
+  --color-emerald-deep: #0d5c1e;
+  --color-emerald-ui: #12762a; /* button fill carrying white text: 5.6:1 (brand #168A2E is 4.45:1) */
+  --color-copper: #d93800;
+  --color-ivory: #faf6f0;
+  --color-cream: #f5f2eb;
+  --color-ink: #1c140c; /* body text on Ivory: espresso-tinted near-black */
+  --color-ink-soft: #5c4d3c; /* secondary text on Ivory, 7.4:1 */
+  --color-line: #e9e1d4; /* hairlines on Ivory */
+  --color-wa: #25d366;
+
+  --font-display: var(--font-orbitron), "Orbitron", "Syncopate", system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-kicker: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(43 27 14 / 0.06), 0 8px 24px -12px rgb(43 27 14 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(43 27 14 / 0.08), 0 20px 40px -16px rgb(43 27 14 / 0.28);
+}
+
+/* Homepage scope ------------------------------------------------------------ */
+.peza-home {
+  font-family: var(--font-body);
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.peza-home h1,
+.peza-home h2,
+.peza-home h3 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.peza-home .kicker {
+  font-family: var(--font-kicker);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+.peza-home .price {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.peza-home :focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.peza-home .no-scrollbar {
+  scrollbar-width: none;
+}
+.peza-home .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Section offset so anchored headings clear the sticky nav. */
+.peza-home [id] {
+  scroll-margin-top: 80px;
+}
+
+@keyframes peza-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.peza-home .rise { animation: peza-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.peza-home .rise-1 { animation-delay: 0.06s; }
+.peza-home .rise-2 { animation-delay: 0.14s; }
+.peza-home .rise-3 { animation-delay: 0.22s; }
+.peza-home .rise-4 { animation-delay: 0.3s; }
+
+@keyframes peza-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.peza-home .float-slow { animation: peza-float 7s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .peza-home *,
+  .peza-home *::before,
+  .peza-home *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

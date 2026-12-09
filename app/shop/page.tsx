@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 // This used to be a hardcoded demo storefront with fake products and a
 // WhatsApp-based checkout. It's fully superseded by the real marketplace
@@ -6,5 +6,6 @@ import { redirect } from "next/navigation";
 // someone into "ordering" a product Peza doesn't actually stock. Redirect
 // instead of leaving it live.
 export default function ShopRedirect() {
-  redirect("https://shop.peza.africa/");
+  // Fallback only: next.config.ts already sends /shop here with a 308.
+  permanentRedirect("https://shop.peza.africa/");
 }

@@ -502,7 +502,7 @@ async function handle(phone: string, raw: string): Promise<string> {
     const cargo = ctx.cargo as string
     await setConv(phone, { state: 'MAIN_MENU', context: {} })
     const aiEst = await ai(`Estimate truck freight cost from ${origin} to ${destination} for ${cargo} in Zambia. Give price range in Kwacha. Under 100 chars.`)
-    return `🚛 *Freight Request Submitted!*\n${divider}\n📍 ${origin} → ${destination}\n📦 ${cargo}\n📅 ${input}\n${divider}\n💰 *Estimated cost:* ${aiEst}\n${divider}\nOur freight partners will contact you within 2 hours!\n\n📱 Peza Freight: wa.me/260570230160\n\nType *menu* to continue.`
+    return `🚛 *Freight Request Submitted!*\n${divider}\n📍 ${origin} → ${destination}\n📦 ${cargo}\n📅 ${input}\n${divider}\n💰 *Estimated cost:* ${aiEst}\n${divider}\nOur freight partners will contact you within 2 hours!\n\n📱 Peza Freight: wa.me/260573322357\n\nType *menu* to continue.`
   }
 
   // ── GOV SERVICES ─────────────────────────────────────────────────────────

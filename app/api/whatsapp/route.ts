@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
 import { maskPhone, safeEqual } from '@/lib/security'
 import { trackingUrl } from '@/lib/tracking'
 import { serverDb } from '@/lib/supabase-server'
+import { requestShopSync, shopProductLink } from '@/lib/shop-catalog'
 
 // ── Env ───────────────────────────────────────────────────────────────────────
 const INFOBIP_API_KEY = process.env.INFOBIP_API_KEY!
@@ -177,7 +178,7 @@ async function getBusinesses(category?: string, limit = 8) {
 
 async function getProducts(businessId: string, limit = 10) {
   const { data } = await db().from('bot_products')
-    .select('id,name,price,description,is_available')
+    .select('*') // '*' so shop_product_id comes through once supabase/006 is applied
     .eq('business_id', businessId)
     .eq('is_available', true)
     .limit(limit)
@@ -464,7 +465,9 @@ async function handle(phone: string, raw: string): Promise<string> {
       }
       await setConv(phone, { cart: newCart })
       const total = newCart.reduce((s, i) => s + i.price * i.qty, 0)
-      return `✅ *${p.name}* added to cart!\n\nCart: ${newCart.length} item(s) | Total: *K${total}*\n\nType *cart* to review\nType *checkout* to order\nOr pick another item 👇${back}`
+      const page = shopProductLink(p, 'add_to_cart')
+      const pageNote = page ? `\n📸 Photos & details: ${page}\n` : ''
+      return `✅ *${p.name}* added to cart!\n${pageNote}\nCart: ${newCart.length} item(s) | Total: *K${total}*\n\nType *cart* to review\nType *checkout* to order\nOr pick another item 👇${back}`
     }
     return `Please reply with a number from the product list above.${back}`
   }
@@ -564,6 +567,8 @@ async function handle(phone: string, raw: string): Promise<string> {
           category: 'agriculture',
           is_available: true
         })
+        const sellerId = biz.id as string
+        after(() => requestShopSync(sellerId)) // list it on shop.peza.africa now, not at the daily sync
       }
     }
     await setConv(phone, { state: 'MAIN_MENU', context: {} })
@@ -574,7 +579,7 @@ async function handle(phone: string, raw: string): Promise<string> {
   if (state === 'AGRI_BUY_CROP') {
     if (!input || input.length < 2) return `Please enter a crop name.\n\nExample: *Maize*\n\nType it now 👇${back}`
     const { data: listings } = await db().from('bot_products')
-      .select('name,description,price,businesses(name,whatsapp_number,location)')
+      .select('*,businesses(name,whatsapp_number,location)')
       .ilike('name', `%${input}%`)
       .eq('is_available', true)
       .limit(5)
@@ -583,9 +588,10 @@ async function handle(phone: string, raw: string): Promise<string> {
       return `No *${input}* listings found right now 😔\n\nWe'll notify you when ${input} is listed!\n\nType *menu* to continue.`
     }
     await setConv(phone, { state: 'MAIN_MENU' })
-    const list = listings.map((l: { name: string; description?: string; price: number; businesses: { name: string; whatsapp_number: string; location?: string } | { name: string; whatsapp_number: string; location?: string }[] }, i: number) => {
+    const list = listings.map((l: { name: string; description?: string; price: number; shop_product_id?: number | null; businesses: { name: string; whatsapp_number: string; location?: string } | { name: string; whatsapp_number: string; location?: string }[] }, i: number) => {
       const biz = Array.isArray(l.businesses) ? l.businesses[0] : l.businesses
-      return `${i + 1}. *${l.name}*\n   ${l.description}\n   💰 K${l.price} | 📍 ${biz?.location || 'Zambia'}\n   📱 wa.me/${biz?.whatsapp_number?.replace('+', '')}`
+      const page = shopProductLink(l, 'agri_search')
+      return `${i + 1}. *${l.name}*\n   ${l.description}\n   💰 K${l.price} | 📍 ${biz?.location || 'Zambia'}\n   📱 wa.me/${biz?.whatsapp_number?.replace('+', '')}${page ? `\n   📸 ${page}` : ''}`
     }).join('\n\n')
     return `🌾 *${input} Listings*\n${divider}\n${list}\n${divider}\nContact sellers directly!\n\nType *menu* to continue.`
   }
@@ -621,7 +627,7 @@ async function handle(phone: string, raw: string): Promise<string> {
     const cargo = ctx.cargo as string
     await setConv(phone, { state: 'MAIN_MENU', context: {} })
     const aiEst = await ai(`Estimate truck freight cost from ${origin} to ${destination} for ${cargo} in Zambia. Give price range in Kwacha. Under 100 chars.`)
-    return `🚛 *Freight Request Submitted!*\n${divider}\n📍 ${origin} → ${destination}\n📦 ${cargo}\n📅 ${input}\n${divider}\n💰 *Estimated cost:* ${aiEst}\n${divider}\nOur freight partners will contact you within 2 hours!\n\n📱 Peza Freight: wa.me/260570230160\n\nType *menu* to continue.`
+    return `🚛 *Freight Request Submitted!*\n${divider}\n📍 ${origin} → ${destination}\n📦 ${cargo}\n📅 ${input}\n${divider}\n💰 *Estimated cost:* ${aiEst}\n${divider}\nOur freight partners will contact you within 2 hours!\n\n📱 Peza Freight: wa.me/260573322357\n\nType *menu* to continue.`
   }
 
   // ── GOV SERVICES ─────────────────────────────────────────────────────────
@@ -728,11 +734,12 @@ async function handle(phone: string, raw: string): Promise<string> {
         image_url: incomingImageUrl || null,
         is_available: true
       })
+      after(() => requestShopSync(businessId)) // list it on shop.peza.africa now, not at the daily sync
     }
 
     await setConv(phone, { state: 'MAIN_MENU', context: {} })
     const photoNote = incomingImageUrl ? '' : `\n💡 Tip: add a photo anytime from your dashboard — listings with photos sell faster.\n`
-    return `✅ *${productName}* listed at K${price}!\n\n🎊 Your Peza store is LIVE!\n${divider}\n📱 Manage your store:\npeza.africa/dashboard\n${photoNote}\n📦 To add more products, visit your dashboard.\n\nShare your store:\nwa.me/260570230160\n\nCustomers can now find and order from you!\n\nZikomo & welcome to Peza! 🇿🇲🙏\n\nType *menu* to continue.`
+    return `✅ *${productName}* listed at K${price}!\n\n🎊 Your Peza store is LIVE!\n${divider}\n📱 Manage your store:\npeza.africa/dashboard\n${photoNote}\n📦 To add more products, visit your dashboard.\n\nShare your store:\nwa.me/260573322357\n\nCustomers can now find and order from you!\n\nZikomo & welcome to Peza! 🇿🇲🙏\n\nType *menu* to continue.`
   }
 
   // ── GROUP BUY ─────────────────────────────────────────────────────────────
