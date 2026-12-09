@@ -1,8 +1,9 @@
 // Merchant edits or removes one of their own products (bot_products).
 // PATCH { is_available?, name?, price? } → { product }
 // DELETE → { ok }
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { requireMerchant, parsePrice } from '@/lib/dashboard-auth'
+import { requestShopSync } from '@/lib/shop-catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,6 +39,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     .maybeSingle()
   if (error) return NextResponse.json({ error: 'Could not update product' }, { status: 500 })
   if (!data) return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+  // Sold out / back in stock, name or price: update the shop page now, not at the daily sync.
+  after(() => requestShopSync(m.business.id))
   return NextResponse.json({ product: data })
 }
 
@@ -54,5 +57,6 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
     .select('id')
   if (error) return NextResponse.json({ error: 'Could not delete product' }, { status: 500 })
   if (!data?.length) return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+  after(() => requestShopSync(m.business.id)) // the sync hides the deleted product's shop page
   return NextResponse.json({ ok: true })
 }

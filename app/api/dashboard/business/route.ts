@@ -2,8 +2,9 @@
 // PATCH { name?, category?, location? } → { business }
 // The WhatsApp number is not editable here: it is the merchant's login and the
 // bot's routing key, so changing it would hand the shop to another phone.
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { requireMerchant } from '@/lib/dashboard-auth'
+import { requestShopSync } from '@/lib/shop-catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,5 +39,7 @@ export async function PATCH(req: NextRequest) {
     .select('id, name, category, whatsapp_number, location, status')
     .single()
   if (error) return NextResponse.json({ error: 'Could not save settings' }, { status: 500 })
+  // The shop shows the business name as the vendor and maps its category: refresh it now.
+  after(() => requestShopSync(m.business.id))
   return NextResponse.json({ business: data })
 }

@@ -1,7 +1,8 @@
 // Merchant adds a product to their WhatsApp catalogue (bot_products).
 // POST { name, price } → { product }
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { requireMerchant, parsePrice } from '@/lib/dashboard-auth'
+import { requestShopSync } from '@/lib/shop-catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,5 +23,6 @@ export async function POST(req: NextRequest) {
     .select('id, name, price, is_available, image_url, created_at')
     .single()
   if (error) return NextResponse.json({ error: 'Could not save product' }, { status: 500 })
+  after(() => requestShopSync(m.business.id)) // list it on shop.peza.africa now, not at the daily sync
   return NextResponse.json({ product: data })
 }
