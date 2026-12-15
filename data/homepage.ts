@@ -4,11 +4,11 @@
 import { CHANGE_OF_MIND_DAYS, REFUND_DAYS } from "@/lib/site";
 
 export const NAV_LINKS = [
-  { label: "Shop", href: "#shop" },
-  { label: "Sell", href: "#sell" },
-  { label: "AgriMarket", href: "#agrimarket" },
-  { label: "WhatsApp", href: "#whatsapp" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Shop", href: "/#shop" },
+  { label: "Sell", href: "/#sell" },
+  { label: "AgriMarket", href: "/#agrimarket" },
+  { label: "WhatsApp", href: "/#whatsapp" },
+  { label: "How it works", href: "/#how-it-works" },
 ] as const;
 
 export const HERO = {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { shopLink, waLink } from "@/lib/site";
@@ -34,13 +35,13 @@ export default function MobileActionBar() {
           >
             Shop now
           </a>
-          <a
-            href="#sell"
+          <Link
+            href="/#sell"
             tabIndex={show ? 0 : -1}
             className="flex h-12 flex-1 items-center justify-center rounded-xl border border-cream/25 text-[15px] font-semibold text-cream"
           >
             Sell
-          </a>
+          </Link>
           <a
             href={waLink()}
             target="_blank"

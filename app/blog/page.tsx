@@ -1,162 +1,109 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, Clock } from "lucide-react";
+import Navbar from "@/components/home/Navbar";
+import Footer from "@/components/home/Footer";
+import MobileActionBar from "@/components/home/MobileActionBar";
+import CookieConsent from "@/components/home/CookieConsent";
+import { BLOG_POSTS, formatDate } from "@/data/blog";
+import { SITE_URL, waLink } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/home/WhatsAppIcon";
 
 export const metadata: Metadata = {
-  title: "Blog — Zambia Commerce & Business Tips",
-  description: "Read the latest tips, stories and insights about buying and selling in Zambia. Learn how to grow your business with Peza and WhatsApp commerce.",
+  title: "Blog — Guides for Zambian Sellers and Shoppers",
+  description:
+    "Practical guides for Zambian businesses and shoppers: selling online, WhatsApp commerce, mobile money, shopping with little data, and what the latest numbers say.",
+  alternates: { canonical: "/blog" },
   openGraph: {
-    title: "Peza Blog — Zambia Commerce & Business Tips",
-    description: "Tips and stories for Zambian entrepreneurs and shoppers.",
-    url: "https://www.peza.africa/blog",
+    title: "Peza Blog — Guides for Zambian Sellers and Shoppers",
+    description: "Practical, sourced guides on selling and shopping online in Zambia.",
+    url: `${SITE_URL}/blog`,
   },
 };
 
-const G = "#C8860A";
-const GG = "#E8A020";
-
-interface BlogPost {
-  id: number;
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  author: string;
-  date: string;
-  readTime: string;
-  emoji: string;
-  tags: string[];
-}
-
-const POSTS: BlogPost[] = [
-  {
-    id: 1, slug: "how-to-start-selling-online-zambia",
-    title: "How to Start Selling Online in Zambia in 2025",
-    excerpt: "Everything you need to know to list your first product, take cash-on-delivery orders, and reach buyers across Lusaka, Ndola and Kitwe.",
-    category: "Seller Guides", author: "Peza Team", date: "June 1, 2025", readTime: "6 min read", emoji: "🏪",
-    tags: ["selling", "Zambia", "cash on delivery", "WhatsApp"],
-  },
-  {
-    id: 3, slug: "top-selling-products-zambia-2025",
-    title: "Top 10 Best-Selling Products in Zambia Right Now",
-    excerpt: "From kapenta to solar panels — we analysed thousands of orders to bring you the hottest products Zambians are buying in 2025.",
-    category: "Trends", author: "Peza Analytics", date: "May 18, 2025", readTime: "8 min read", emoji: "📈",
-    tags: ["trending", "products", "Zambia", "market"],
-  },
-  {
-    id: 4, slug: "airtel-money-for-businesses-zambia",
-    title: "Why Zambian SMEs Should Accept Airtel Money in 2025",
-    excerpt: "95% of Zambians use WhatsApp. With Airtel Money penetration rising fast, mobile payments are no longer optional for Zambian businesses.",
-    category: "Business Tips", author: "Peza Team", date: "May 10, 2025", readTime: "5 min read", emoji: "💳",
-    tags: ["Airtel Money", "mobile payments", "SME", "Zambia"],
-  },
-  {
-    id: 5, slug: "zambia-ecommerce-growth-2025",
-    title: "Zambia's E-Commerce Boom: What Sellers Need to Know",
-    excerpt: "Online shopping in Zambia grew by 340% in 2024. Here's what that means for local sellers, and how Peza is helping businesses ride the wave.",
-    category: "Industry News", author: "Peza Analytics", date: "April 30, 2025", readTime: "7 min read", emoji: "🚀",
-    tags: ["ecommerce", "growth", "Zambia", "opportunity"],
-  },
-  {
-    id: 6, slug: "whatsapp-commerce-guide-zambia",
-    title: "The Complete Guide to WhatsApp Commerce for Zambian Businesses",
-    excerpt: "WhatsApp is where Zambia buys and sells. Learn how to set up your WhatsApp Business profile, catalogue and Peza integration.",
-    category: "Seller Guides", author: "Kivara Team", date: "April 20, 2025", readTime: "10 min read", emoji: "📲",
-    tags: ["WhatsApp", "commerce", "guide", "Zambia"],
-  },
-];
-
-const CATEGORIES = ["All", "Seller Guides", "Buyer Guides", "Business Tips", "Trends", "Industry News"];
-
 export default function BlogPage() {
+  const [featured, ...rest] = BLOG_POSTS;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Peza Blog",
+    url: `${SITE_URL}/blog`,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    blogPost: BLOG_POSTS.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: `${SITE_URL}/blog/${p.slug}`, datePublished: p.published })),
+  };
+
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a0a", color: "#e8e4dc", fontFamily: "system-ui, sans-serif" }}>
-      {/* Header */}
-      <header style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(10,10,10,.95)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(200,134,10,.15)", padding: "0 24px" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", gap: 16, height: 64 }}>
-          <Link href="/" style={{ color: GG, fontWeight: 900, fontSize: 22, textDecoration: "none" }}>PEZA</Link>
-          <span style={{ color: "#3d3d3d" }}>|</span>
-          <span style={{ color: "#8a8a8a", fontSize: 14 }}>Blog</span>
-          <div style={{ flex: 1 }} />
-          <Link href="/shop" style={{ background: `linear-gradient(135deg, #C8860A, #E8A020)`, color: "#000", padding: "8px 18px", borderRadius: 10, fontWeight: 700, textDecoration: "none", fontSize: 13 }}>🛍️ Shop Now</Link>
-        </div>
-      </header>
+    <div className="peza-home min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Navbar />
+      <main id="main">
+        <section className="bg-obsidian text-cream">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <p className="kicker text-gold">Peza blog</p>
+            <h1 className="mt-3 max-w-3xl text-[2.1rem] font-extrabold leading-[1.08] sm:text-5xl">
+              Guides for selling and shopping in Zambia.
+            </h1>
+            <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-cream/75">
+              Practical, plain-English advice. Every number links to its source.
+            </p>
+          </div>
+        </section>
 
-      {/* Hero */}
-      <div style={{ padding: "64px 24px 40px", textAlign: "center", borderBottom: "1px solid rgba(255,255,255,.06)" }}>
-        <p style={{ color: G, fontWeight: 600, fontSize: 12, letterSpacing: 3, textTransform: "uppercase", marginBottom: 12 }}>Peza Blog</p>
-        <h1 style={{ fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 900, color: "#e8e4dc", marginBottom: 16, lineHeight: 1.2 }}>
-          Commerce Insights for <span style={{ color: GG }}>Zambia</span>
-        </h1>
-        <p style={{ color: "#8a8a8a", fontSize: 16, maxWidth: 560, margin: "0 auto" }}>
-          Tips, guides and stories to help Zambian entrepreneurs sell more and buyers shop smarter.
-        </p>
-      </div>
+        <section className="bg-ivory">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+            <Link
+              href={`/blog/${featured.slug}`}
+              className="group block rounded-[1.5rem] border border-line bg-white p-6 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-lift)] sm:p-9"
+            >
+              <p className="kicker text-emerald-deep">Featured · {featured.category}</p>
+              <h2 className="mt-3 max-w-3xl text-[1.6rem] font-extrabold leading-tight text-ink sm:text-[2.1rem]">{featured.title}</h2>
+              <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-ink-soft">{featured.lead}</p>
+              <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-soft">
+                <span>{formatDate(featured.published)}</span>
+                <span className="flex items-center gap-1"><Clock className="h-4 w-4" aria-hidden /> {featured.readMinutes} min read</span>
+                <span className="inline-flex items-center gap-1 font-bold text-ink">Read the guide <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden /></span>
+              </p>
+            </Link>
 
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 24px" }}>
-        {/* Featured Post */}
-        <div style={{ background: "linear-gradient(135deg, #1a0f00, #0d1a0d)", border: "1px solid rgba(200,134,10,.25)", borderRadius: 20, padding: "40px", marginBottom: 48, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32, alignItems: "center" }}>
-          <div>
-            <span style={{ background: G, color: "#000", fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 20 }}>⭐ Featured</span>
-            <p style={{ color: "#6b7280", fontSize: 12, marginTop: 12, marginBottom: 6 }}>{POSTS[0].category} · {POSTS[0].readTime}</p>
-            <h2 style={{ fontSize: 26, fontWeight: 800, color: "#e8e4dc", lineHeight: 1.3, marginBottom: 14 }}>{POSTS[0].title}</h2>
-            <p style={{ color: "#8a8a8a", lineHeight: 1.7, marginBottom: 20 }}>{POSTS[0].excerpt}</p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
-              {POSTS[0].tags.map(t => (
-                <span key={t} style={{ background: "rgba(200,134,10,.1)", border: "1px solid rgba(200,134,10,.2)", color: GG, padding: "3px 10px", borderRadius: 20, fontSize: 12 }}>#{t}</span>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/blog/${p.slug}`}
+                    className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+                  >
+                    <p className="kicker text-emerald-deep">{p.category}</p>
+                    <h2 className="mt-2 text-[19px] font-extrabold leading-snug text-ink">{p.title}</h2>
+                    <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-ink-soft">{p.description}</p>
+                    <p className="mt-auto flex items-center justify-between pt-5 text-[13px] text-ink-soft">
+                      <span>{formatDate(p.published)}</span>
+                      <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden /> {p.readMinutes} min</span>
+                    </p>
+                  </Link>
+                </li>
               ))}
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <div style={{ width: 32, height: 32, borderRadius: "50%", background: `linear-gradient(135deg, ${G}, ${GG})`, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: "#000", fontSize: 12 }}>P</div>
+            </ul>
+
+            <div className="mt-12 flex flex-col items-start gap-4 rounded-[1.5rem] bg-espresso p-6 text-cream sm:flex-row sm:items-center sm:justify-between sm:p-8">
               <div>
-                <p style={{ color: "#e8e4dc", fontSize: 13, fontWeight: 600 }}>{POSTS[0].author}</p>
-                <p style={{ color: "#6b7280", fontSize: 12 }}>{POSTS[0].date}</p>
+                <h2 className="text-[20px] font-extrabold">Get new guides on WhatsApp</h2>
+                <p className="mt-1 text-[15px] text-cream/70">We’ll message you when a new guide is out — nothing else.</p>
               </div>
+              <a
+                href={waLink("Hi Peza, please send me new blog guides")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center gap-2 rounded-xl bg-emerald-ui px-5 text-[15px] font-bold text-white hover:bg-emerald-deep"
+              >
+                <WhatsAppIcon className="h-5 w-5" /> Subscribe on WhatsApp
+              </a>
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", fontSize: 100 }}>{POSTS[0].emoji}</div>
-        </div>
-
-        {/* Post Grid */}
-        <h2 style={{ color: GG, fontWeight: 700, fontSize: 20, marginBottom: 24 }}>Latest Articles</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24, marginBottom: 56 }}>
-          {POSTS.slice(1).map(post => (
-            <article key={post.id} style={{ background: "#111", border: "1px solid rgba(200,134,10,.12)", borderRadius: 16, padding: 24, display: "flex", flexDirection: "column", gap: 12, transition: "border-color .2s" }}>
-              <div style={{ fontSize: 40 }}>{post.emoji}</div>
-              <span style={{ background: "rgba(200,134,10,.1)", color: GG, fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 10, width: "fit-content" }}>{post.category}</span>
-              <h3 style={{ color: "#e8e4dc", fontWeight: 700, fontSize: 16, lineHeight: 1.4 }}>{post.title}</h3>
-              <p style={{ color: "#6b7280", fontSize: 13, lineHeight: 1.6, flex: 1 }}>{post.excerpt}</p>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {post.tags.slice(0, 2).map(t => (
-                  <span key={t} style={{ background: "rgba(255,255,255,.04)", color: "#6b7280", padding: "2px 8px", borderRadius: 10, fontSize: 11 }}>#{t}</span>
-                ))}
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(255,255,255,.06)", paddingTop: 12 }}>
-                <span style={{ color: "#6b7280", fontSize: 12 }}>{post.date}</span>
-                <span style={{ color: "#6b7280", fontSize: 12 }}>⏱ {post.readTime}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {/* Newsletter */}
-        <div style={{ background: "linear-gradient(135deg, rgba(200,134,10,.08), rgba(26,107,48,.08))", border: "1px solid rgba(200,134,10,.2)", borderRadius: 20, padding: "48px 32px", textAlign: "center" }}>
-          <h2 style={{ color: GG, fontWeight: 800, fontSize: 26, marginBottom: 8 }}>Stay Ahead in Zambia&apos;s Market</h2>
-          <p style={{ color: "#8a8a8a", marginBottom: 28 }}>Get weekly tips, deals and seller insights — delivered via WhatsApp.</p>
-          <a href="https://wa.me/260573322357?text=Subscribe me to Peza updates!" target="_blank" rel="noreferrer"
-            style={{ display: "inline-block", background: "#25D366", color: "#000", padding: "14px 32px", borderRadius: 12, fontWeight: 700, textDecoration: "none", fontSize: 15 }}>
-            📲 Subscribe via WhatsApp
-          </a>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <footer style={{ borderTop: "1px solid rgba(255,255,255,.06)", padding: "32px 24px", textAlign: "center" }}>
-        <p style={{ color: "#3d3d3d", fontSize: 13 }}>
-          © 2025 Peza / Kivara ·{" "}
-          <Link href="/" style={{ color: G, textDecoration: "none" }}>Home</Link> ·{" "}
-          <Link href="/shop" style={{ color: G, textDecoration: "none" }}>Shop</Link> · Built with ❤️ in Zambia 🇿🇲
-        </p>
-      </footer>
+        </section>
+      </main>
+      <Footer />
+      <MobileActionBar />
+      <CookieConsent />
     </div>
   );
 }

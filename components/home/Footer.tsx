@@ -24,8 +24,8 @@ export default function Footer() {
     {
       title: "Sell & grow",
       links: [
-        { label: "Start selling", href: "#sell" },
-        { label: "AgriMarket", href: "#agrimarket" },
+        { label: "Start selling", href: "/#sell" },
+        { label: "AgriMarket", href: "/#agrimarket" },
         { label: "Market prices", href: shopLink("/market-prices", "footer") },
         { label: "Suppliers Hub", href: shopLink("/suppliers", "footer") },
         { label: "Seller dashboard", href: "/dashboard" },
@@ -36,7 +36,7 @@ export default function Footer() {
       links: [
         { label: "Delivery costs", href: shopLink("/shipping", "footer") },
         { label: "Returns & refunds", href: shopLink("/returns", "footer") },
-        { label: "FAQ", href: "#faq" },
+        { label: "FAQ", href: "/#faq" },
         { label: "WhatsApp support", href: waLink("Hi Peza, I need help with "), external: true },
       ],
     },
@@ -103,7 +103,10 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-[13px] text-cream/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {COMPANY_NAME}. Lusaka, Zambia.</p>
-          <p>Cash on delivery · Airtel Money &amp; MTN MoMo coming soon</p>
+          <p>
+            Cash on delivery · Airtel Money &amp; MTN MoMo coming soon ·{" "}
+            <button type="button" data-cookie-settings className="underline underline-offset-2 hover:text-gold">Cookie preferences</button>
+          </p>
         </div>
       </div>
     </footer>

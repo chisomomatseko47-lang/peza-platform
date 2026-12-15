@@ -14,6 +14,7 @@ import TestimonialsSection from "@/components/home/TestimonialsSection";
 import FaqSection from "@/components/home/FaqSection";
 import Footer from "@/components/home/Footer";
 import MobileActionBar from "@/components/home/MobileActionBar";
+import CookieConsent from "@/components/home/CookieConsent";
 import { getFeaturedProducts, getNewestProducts, productUrl } from "@/lib/shop-api";
 import { FAQS } from "@/data/homepage";
 import { CHANGE_OF_MIND_DAYS, SITE_URL } from "@/lib/site";
@@ -115,6 +116,7 @@ export default async function Home() {
       </main>
       <Footer />
       <MobileActionBar />
+      <CookieConsent />
     </div>
   );
 }
