@@ -5,6 +5,7 @@ import { maskPhone, safeEqual } from '@/lib/security'
 import { trackingUrl } from '@/lib/tracking'
 import { serverDb } from '@/lib/supabase-server'
 import { requestShopSync, shopProductLink } from '@/lib/shop-catalog'
+import * as menu from '@/lib/wa-menu'
 
 // ── Env ───────────────────────────────────────────────────────────────────────
 const INFOBIP_API_KEY = process.env.INFOBIP_API_KEY!
@@ -1157,6 +1158,141 @@ async function uploadInboundImage(mediaUrl: string, phone: string): Promise<stri
 }
 
 // ── POST handler ──────────────────────────────────────────────────────────────
+
+// ── Interactive menu layer (WA_INTERACTIVE=1) ─────────────────────────────────
+// Tappable buttons and lists on top of the existing bot. Anything it does not
+// recognise falls through to the numbered-text flow below, so turning the flag
+// off (or removing the variable) restores the old behaviour exactly.
+async function sendInteractive(kind: 'buttons' | 'list', payload: unknown): Promise<boolean> {
+  try {
+    const r = await fetch(`https://${INFOBIP_BASE_URL}/whatsapp/1/message/interactive/${kind}`, {
+      method: 'POST',
+      headers: { 'Authorization': `App ${INFOBIP_API_KEY}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    const d = await r.json().catch(() => null)
+    const status = d?.messages?.[0]?.status
+    const bad = !r.ok || status?.groupName === 'REJECTED' || status?.groupName === 'UNDELIVERABLE'
+    if (bad) console.error('interactive send failed:', kind, r.status, status?.name || '', status?.description || '')
+    return !bad
+  } catch (e) {
+    console.error('interactive send error:', e instanceof Error ? e.message : e)
+    return false
+  }
+}
+
+async function menuButtons(to: string, body: string, buttons: menu.ButtonSpec[], image?: string): Promise<boolean> {
+  return sendInteractive('buttons', menu.buttonsPayload(INFOBIP_WA_NUMBER, to, body, buttons, image))
+}
+async function menuList(to: string, body: string, label: string, section: string, rows: menu.RowSpec[]): Promise<boolean> {
+  return sendInteractive('list', menu.listPayload(INFOBIP_WA_NUMBER, to, body, label, section, rows))
+}
+
+async function sendGreeting(to: string) {
+  await setConv(to, { state: 'MAIN_MENU', cart: [], context: {} })
+  const ok = await menuButtons(to, menu.GREETING_TEXT, menu.GREETING_BUTTONS, menu.GREETING_IMAGE)
+    || await menuButtons(to, menu.GREETING_TEXT, menu.GREETING_BUTTONS)
+  if (!ok) await send(to, `${menu.GREETING_TEXT}\n\n${mainMenu()}`)
+}
+
+async function sendMainMenu(to: string) {
+  const ok = await menuList(to, 'What would you like to do?', 'Open menu', 'Peza', menu.MENU_ROWS)
+  if (!ok) await send(to, mainMenu())
+}
+
+async function sendShopCategories(to: string) {
+  const cats = await menu.getCategories()
+  const rows = menu.categoryRows(cats)
+  if (!rows.length) { await send(to, 'The shop is not available right now. Please try again in a little while.'); return }
+  const ok = await menuList(to, 'Pick a category and I will show you what we have.', 'See categories', 'Shop by category', rows)
+  if (!ok) await send(to, `Shop online: ${menu.SHOP_HOME}`)
+}
+
+async function sendProductCards(to: string, products: menu.ShopProduct[], campaign: string) {
+  for (const p of products) {
+    const ok = await menuButtons(to, menu.productBody(p), [{ id: `buy:${p.id}`, title: 'Order this' }, { id: 'menu', title: '☰ Menu' }], p.image || undefined)
+    if (!ok) await send(to, `${menu.productBody(p)}\n\n${menu.productUrl(p.id, campaign)}`)
+  }
+}
+
+async function sendCategoryProducts(to: string, categoryId: number, offset: number) {
+  const products = await menu.getProducts({ categoryId, limit: 3, offset })
+  if (!products.length) {
+    await menuButtons(to, offset ? 'That is everything in this category for now.' : 'Nothing in this category right now.', [{ id: 'shop', title: '🛍️ Categories' }, { id: 'menu', title: '☰ Menu' }])
+    return
+  }
+  await sendProductCards(to, products, 'category')
+  await menuButtons(to, 'Want to see more?', [
+    { id: `cat:${categoryId}:${offset + 3}`, title: 'More like this' },
+    { id: 'shop', title: '🛍️ Categories' },
+    { id: 'menu', title: '☰ Menu' },
+  ])
+}
+
+async function sendSearchResults(to: string, query: string): Promise<boolean> {
+  const products = await menu.getProducts({ search: query, limit: 3 })
+  if (!products.length) return false
+  await send(to, `Found these for "${query.slice(0, 40)}":`)
+  await sendProductCards(to, products, 'search')
+  await menuButtons(to, 'Not what you wanted?', [{ id: 'search', title: '🔍 Search again' }, { id: 'shop', title: '🛍️ Shop' }, { id: 'menu', title: '☰ Menu' }])
+  return true
+}
+
+async function handleMenuId(to: string, id: string) {
+  console.log(`🔘 [${maskPhone(to)}] menu tap: ${id.slice(0, 24)}`)
+  if (id === 'menu') return sendMainMenu(to)
+  if (id === 'shop') return sendShopCategories(to)
+  if (id.startsWith('cat:')) {
+    const [, cid, off] = id.split(':')
+    return sendCategoryProducts(to, Number(cid) || 0, Number(off) || 0)
+  }
+  if (id.startsWith('buy:')) {
+    const pid = Number(id.slice(4))
+    if (!pid) return sendMainMenu(to)
+    await send(to, `🛒 Order it here:\n${menu.productUrl(pid, 'order_button')}\n\n${menu.COD_TEXT}`)
+    return
+  }
+  if (id === 'prices') {
+    await send(to, menu.marketPricesText(await menu.getMarketRows()))
+    await menuButtons(to, 'What next?', [{ id: 'shop', title: '🛍️ Shop' }, { id: 'agri', title: '🌽 AgriMarket' }, { id: 'menu', title: '☰ Menu' }])
+    return
+  }
+  if (id === 'search') { await send(to, 'What are you looking for? Type a product, for example: *Samsung phone* or *cooking oil*.'); return }
+  if (id === 'agri') { await setConv(to, { state: 'AGRI_MENU' }); await send(to, agriMenu()); return }
+  if (id === 'track') { await send(to, await trackOrders(to)); return }
+  if (id === 'sell') { await send(to, await startSellerOnboarding(to)); return }
+  if (id === 'help') { await send(to, tr('help', 'en')); return }
+  if (id === 'human') {
+    await db().from('support_escalations').insert({ whatsapp_number: to, message: 'Tapped "Talk to a person"' })
+    if (OPS_WHATSAPP_NUMBER) await send(OPS_WHATSAPP_NUMBER, `🆘 *Support escalation*\nFrom: ${to}\nMsg: Tapped "Talk to a person"`)
+    await send(to, '🆘 A Peza team member will reply here shortly.\n\nType *menu* to keep browsing in the meantime.')
+    return
+  }
+  return sendGreeting(to)
+}
+
+/** Returns true when the interactive layer handled this inbound message. */
+async function menuLayer(from: string, result: any, message: string): Promise<boolean> {
+  if (!menu.isMenuEnabled()) return false
+  const reply = menu.parseReply(result)
+  if (reply) { await handleMenuId(from, reply.id); return true }
+  if (menu.isInteractiveType(result)) {
+    console.log('⚠️ interactive reply with unknown shape:', JSON.stringify(result?.message ?? result?.content ?? {}).slice(0, 300))
+    await sendGreeting(from)
+    return true
+  }
+  const text = String(message || '').trim()
+  if (!text) return false
+  if (menu.isGreeting(text)) { await sendGreeting(from); return true }
+  // Free text from the main menu: try it as a product search. No hit falls through to the old flow.
+  const conv = await getConv(from) as Conv
+  const st = conv?.state || 'IDLE'
+  if ((st === 'MAIN_MENU' || st === 'IDLE') && menu.looksLikeSearch(text)) {
+    return await sendSearchResults(from, text)
+  }
+  return false
+}
+
 export async function POST(request: NextRequest) {
   // Optional shared secret: when INFOBIP_WEBHOOK_SECRET is set, every call must carry it.
   const expectedSecret = process.env.INFOBIP_WEBHOOK_SECRET
@@ -1240,6 +1376,8 @@ export async function POST(request: NextRequest) {
         await send(from, reply)
         continue
       }
+
+      if (from && await menuLayer(from, result, String(message || ''))) continue
 
       if (!from || !message) {
         console.log('⚠️ Could not extract message text from an inbound result')
