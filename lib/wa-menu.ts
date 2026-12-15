@@ -88,6 +88,64 @@ export function productUrl(id: number, campaign: string): string {
   return `${SHOP_URL}/product/${id}?${p.toString()}`
 }
 
+
+// ── Jobs (the shop's public opps.search route) ────────────────────────────────
+export interface ShopJob {
+  id: number; slug: string; title: string; category: string | null; organisationName: string | null
+  summary: string | null; province: string | null; town: string | null; nationwide: boolean
+  employmentType: string | null; salaryMin: number | null; salaryMax: number | null
+  salaryPeriod: string | null; salaryCurrency: string | null; deadline: string | null
+}
+
+export async function getJobs(opts: { q?: string; limit?: number } = {}): Promise<ShopJob[]> {
+  const input: Record<string, unknown> = { department: 'jobs', limit: opts.limit ?? 10 }
+  if (opts.q) input.q = opts.q
+  const r = await trpc<{ items?: ShopJob[] }>('opps.search', input)
+  return r?.items ?? []
+}
+
+export function jobUrl(slug: string): string {
+  const p = new URLSearchParams({ utm_source: 'whatsapp', utm_medium: 'bot', utm_campaign: 'jobs' })
+  return `${SHOP_URL}/opportunities/o/${slug}?${p.toString()}`
+}
+
+const JOB_TYPE: Record<string, string> = { full_time: 'Full time', part_time: 'Part time', contract: 'Contract', internship: 'Internship', temporary: 'Temporary' }
+
+function jobPlace(j: ShopJob): string {
+  if (j.nationwide) return 'Nationwide'
+  return [j.town, j.province].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'Zambia'
+}
+
+export function jobRows(jobs: ShopJob[]): RowSpec[] {
+  return jobs.slice(0, 10).map(j => ({
+    id: `job:${j.id}`,
+    title: j.title,
+    description: [j.organisationName, jobPlace(j)].filter(Boolean).join(' · '),
+  }))
+}
+
+export function jobDetail(j: ShopJob): string {
+  const lines = [`*${clip(j.title, 100)}*`]
+  if (j.organisationName) lines.push(j.organisationName)
+  lines.push(`📍 ${jobPlace(j)}`)
+  if (j.employmentType) lines.push(`🕒 ${JOB_TYPE[j.employmentType] || j.employmentType.replace(/_/g, ' ')}`)
+  if (j.salaryMin || j.salaryMax) {
+    const cur = !j.salaryCurrency || j.salaryCurrency === 'ZMW' ? 'K' : `${j.salaryCurrency} `
+    const range = j.salaryMin && j.salaryMax ? `${cur}${j.salaryMin.toLocaleString('en-US')} - ${cur}${j.salaryMax.toLocaleString('en-US')}` : `${cur}${(j.salaryMin || j.salaryMax)!.toLocaleString('en-US')}`
+    lines.push(`💰 ${range}${j.salaryPeriod ? ` per ${j.salaryPeriod}` : ''}`)
+  }
+  if (j.deadline) lines.push(`⏳ Apply by ${shortDate(j.deadline)}`)
+  if (j.summary) lines.push('', clip(j.summary, 300))
+  lines.push('', `Full details and how to apply:\n${jobUrl(j.slug)}`, '', '⚠️ Never pay money to get a job. Peza jobs are free to apply for.')
+  return clip(lines.join('\n'), LIMITS.body)
+}
+
+/** "jobs" or "jobs driver" typed as text. Returns the search term ('' for plain "jobs"), or null. */
+export function jobsQuery(text: string): string | null {
+  const m = text.trim().toLowerCase().match(/^(?:jobs?|vacancies|vacancy|work)(?:\s+(?:in|for|as)?\s*(.{2,40}))?$/)
+  return m ? (m[1] || '').trim() : null
+}
+
 // ── Customer-facing text ──────────────────────────────────────────────────────
 const GROUP_LABEL: Record<string, string> = {
   fuel: '⛽ Fuel (per litre)',
@@ -185,6 +243,7 @@ export const MENU_ROWS: RowSpec[] = [
   { id: 'shop', title: '🛍️ Shop', description: 'Phones, groceries, home, beauty and more' },
   { id: 'agri', title: '🌽 AgriMarket', description: 'Sell or buy farm produce' },
   { id: 'prices', title: '📈 Market prices', description: 'Fuel, exchange rates, maize and feed' },
+  { id: 'jobs', title: '💼 Jobs', description: 'Latest jobs across Zambia' },
   { id: 'search', title: '🔍 Search products', description: 'Type what you are looking for' },
   { id: 'track', title: '📦 Track my order', description: 'Where is my order?' },
   { id: 'sell', title: '🏪 Sell on Peza', description: 'Open your shop on Peza' },

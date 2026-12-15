@@ -1238,6 +1238,24 @@ async function sendSearchResults(to: string, query: string): Promise<boolean> {
   return true
 }
 
+async function sendJobs(to: string, q = '') {
+  const jobs = await menu.getJobs({ q, limit: 10 })
+  if (!jobs.length) {
+    await menuButtons(to, q ? `No jobs found for "${q.slice(0, 40)}" right now. Try another word, like *driver* or *teacher*.` : 'No jobs listed right now. Please check again soon.', [{ id: 'jobs', title: '💼 All jobs' }, { id: 'menu', title: '☰ Menu' }])
+    return
+  }
+  const body = q ? `Jobs matching "${q.slice(0, 40)}". Tap one for details.` : 'Latest jobs in Zambia. Tap one for details. Tip: type *jobs driver* to search.'
+  const ok = await menuList(to, body, 'See jobs', 'Jobs', menu.jobRows(jobs))
+  if (!ok) await send(to, `Jobs on Peza: ${menu.SHOP_HOME}/opportunities/jobs`)
+}
+
+async function sendJobDetail(to: string, id: number) {
+  const j = (await menu.getJobs({ limit: 50 })).find(x => x.id === id)
+  if (!j) { await send(to, 'That job is no longer listed. Type *jobs* to see the latest.'); return }
+  await send(to, menu.jobDetail(j))
+  await menuButtons(to, 'What next?', [{ id: 'jobs', title: '💼 More jobs' }, { id: 'menu', title: '☰ Menu' }])
+}
+
 async function handleMenuId(to: string, id: string) {
   console.log(`🔘 [${maskPhone(to)}] menu tap: ${id.slice(0, 24)}`)
   if (id === 'menu') return sendMainMenu(to)
@@ -1252,6 +1270,8 @@ async function handleMenuId(to: string, id: string) {
     await send(to, `🛒 Order it here:\n${menu.productUrl(pid, 'order_button')}\n\n${menu.COD_TEXT}`)
     return
   }
+  if (id === 'jobs') return sendJobs(to)
+  if (id.startsWith('job:')) return sendJobDetail(to, Number(id.slice(4)) || 0)
   if (id === 'prices') {
     await send(to, menu.marketPricesText(await menu.getMarketRows()))
     await menuButtons(to, 'What next?', [{ id: 'shop', title: '🛍️ Shop' }, { id: 'agri', title: '🌽 AgriMarket' }, { id: 'menu', title: '☰ Menu' }])
@@ -1287,6 +1307,8 @@ async function menuLayer(from: string, result: any, message: string): Promise<bo
   // Free text from the main menu: try it as a product search. No hit falls through to the old flow.
   const conv = await getConv(from) as Conv
   const st = conv?.state || 'IDLE'
+  const jq = (st === 'MAIN_MENU' || st === 'IDLE') ? menu.jobsQuery(text) : null
+  if (jq !== null) { await sendJobs(from, jq); return true }
   if ((st === 'MAIN_MENU' || st === 'IDLE') && menu.looksLikeSearch(text)) {
     return await sendSearchResults(from, text)
   }
