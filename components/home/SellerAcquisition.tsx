@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { SELLER_CATEGORIES, SELLER_PILLARS } from "@/data/homepage";
-import { waLink } from "@/lib/site";
+import { SELL_URL, waLink } from "@/lib/site";
 import SellerDashboardPreview from "./SellerDashboardPreview";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -82,6 +82,10 @@ export default function SellerAcquisition() {
                 <form onSubmit={submit} noValidate>
                   <p className="kicker text-emerald-deep">Free 3-month pilot</p>
                   <h3 className="mt-2 text-[24px] font-extrabold leading-tight">Register your business</h3>
+                  <a href={SELL_URL} className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold text-[16px] font-bold text-obsidian transition hover:brightness-95">
+                    Sign up on the Peza shop <ArrowRight className="h-5 w-5" aria-hidden />
+                  </a>
+                  <p className="mt-4 text-center text-[13px] font-semibold text-ink-soft">Or send us your details on WhatsApp</p>
                   <p className="mt-2 text-[15px] text-ink-soft">
                     Takes two minutes. We’ll message you on WhatsApp to set up your store.
                   </p>

@@ -1,11 +1,11 @@
 // All homepage copy in one place. Voice: an astute, trustworthy local business partner (Brand Bible §5).
 // Every claim here must be true of the live product today. Payment & returns wording mirrors the
 // shop's shared/payments.ts and lawyer-approved shared/returnPolicy.ts.
-import { CHANGE_OF_MIND_DAYS, REFUND_DAYS } from "@/lib/site";
+import { CHANGE_OF_MIND_DAYS, REFUND_DAYS, SELL_URL } from "@/lib/site";
 
 export const NAV_LINKS = [
   { label: "Shop", href: "/#shop" },
-  { label: "Sell", href: "/#sell" },
+  { label: "Sell", href: SELL_URL },
   { label: "AgriMarket", href: "/#agrimarket" },
   { label: "WhatsApp", href: "/#whatsapp" },
   { label: "How it works", href: "/#how-it-works" },
@@ -76,7 +76,7 @@ export const SHOPPER_STEPS = [
 ];
 
 export const SELLER_STEPS = [
-  { title: "Register", body: "Send your name, WhatsApp number and business name — it takes two minutes." },
+  { title: "Register", body: "Sign up with your phone number or email, then add your business name, area and WhatsApp number. It takes two minutes." },
   { title: "List", body: "Add products with photos and Kwacha prices. They appear on the web shop and in WhatsApp." },
   { title: "Get orders", body: "Every order lands on WhatsApp and your dashboard, so nothing gets buried in chats." },
   { title: "Deliver", body: "Hand over to a Peza rider or deliver yourself. Customers pay on delivery." },
@@ -144,7 +144,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How do I sell on Peza?",
-    a: "Fill in the short form on this page or message Peza on WhatsApp. We set up your store, you add products with photos and Kwacha prices, and orders arrive on WhatsApp and your seller dashboard. The first 50 Lusaka SMEs in our pilot pay nothing for 3 months.",
+    a: "Tap Start selling and sign up with your phone number or email, then tell us about your shop. You can also message Peza on WhatsApp. Once we approve you, you add products with photos and Kwacha prices, and orders arrive on WhatsApp and your seller dashboard. The first 50 Lusaka SMEs in our pilot pay nothing for 3 months.",
   },
   {
     q: "What is AgriMarket?",

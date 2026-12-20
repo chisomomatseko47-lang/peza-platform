@@ -1,7 +1,7 @@
 // Peza blog posts. Every number has a linked source; every claim about Peza matches the live product
 // (cash on delivery today, mobile money coming soon, returns per the shop's lawyer-approved policy).
 // Status "review" = written, waiting for the owner's approval in the pull request. Publishing = merging.
-import { CHANGE_OF_MIND_DAYS, REFUND_DAYS, WHATSAPP_DISPLAY } from "@/lib/site";
+import { CHANGE_OF_MIND_DAYS, REFUND_DAYS, WHATSAPP_DISPLAY, SELL_URL } from "@/lib/site";
 
 export interface BlogSection {
   heading: string;
@@ -88,7 +88,7 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
       },
     ],
-    cta: { label: "Register your business on Peza", href: "/#sell" },
+    cta: { label: "Register your business on Peza", href: SELL_URL },
   },
   {
     slug: "ussd-shopping-guide-zambia",
@@ -233,7 +233,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { title: "Bank of Zambia — The role of mobile money in promoting financial inclusion (ITU workshop, May 2026)", url: "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20260512/Documents/Godwin%20SICHONE.pdf" },
       { title: "Mobile Money Transaction Levy Act, 2024 (ZambiaLII)", url: "https://zambialii.org/akn/zm/act/2024/25/eng@2024-12-26" },
     ],
-    cta: { label: "Sell on Peza", href: "/#sell" },
+    cta: { label: "Sell on Peza", href: SELL_URL },
   },
   {
     slug: "zambia-ecommerce-growth-2025",
@@ -284,7 +284,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { title: "DataReportal — Digital 2027: Zambia", url: "https://datareportal.com/reports/digital-2027-zambia" },
       { title: "Bank of Zambia — The role of mobile money in promoting financial inclusion (ITU workshop, May 2026)", url: "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20260512/Documents/Godwin%20SICHONE.pdf" },
     ],
-    cta: { label: "Start selling on Peza", href: "/#sell" },
+    cta: { label: "Start selling on Peza", href: SELL_URL },
   },
   {
     slug: "whatsapp-commerce-guide-zambia",
@@ -338,7 +338,7 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
       },
     ],
-    cta: { label: "Register your business", href: "/#sell" },
+    cta: { label: "Register your business", href: SELL_URL },
   },
 ];
 

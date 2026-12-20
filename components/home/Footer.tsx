@@ -8,6 +8,7 @@ import {
   WHATSAPP_DISPLAY,
   shopLink,
   waLink,
+  SELL_URL,
 } from "@/lib/site";
 import { BrandLockup } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -24,7 +25,7 @@ export default function Footer() {
     {
       title: "Sell & grow",
       links: [
-        { label: "Start selling", href: "/#sell" },
+        { label: "Start selling", href: SELL_URL },
         { label: "AgriMarket", href: "/#agrimarket" },
         { label: "Market prices", href: shopLink("/market-prices", "footer") },
         { label: "Suppliers Hub", href: shopLink("/suppliers", "footer") },

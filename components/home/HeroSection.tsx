@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, Truck } from "lucide-react";
 import { HERO } from "@/data/homepage";
-import { formatK, shopLink, waLink } from "@/lib/site";
+import { formatK, shopLink, waLink, SELL_URL } from "@/lib/site";
 import { productUrl, type ShopProduct } from "@/lib/shop-api";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -48,7 +48,7 @@ export default function HeroSection({ products }: { products: ShopProduct[] }) {
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-0.5" aria-hidden />
             </a>
             <Link
-              href="/#sell"
+              href={SELL_URL}
               className="inline-flex h-14 items-center justify-center rounded-2xl border border-cream/25 px-5 sm:px-7 text-[16px] font-semibold text-cream transition hover:border-gold hover:text-amber"
             >
               Start selling

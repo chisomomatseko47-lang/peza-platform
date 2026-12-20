@@ -6,7 +6,7 @@ import { Menu, Search, X, ArrowRight } from "lucide-react";
 import { BrandMark } from "./BrandLogo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { NAV_LINKS } from "@/data/homepage";
-import { SHOP_URL, shopLink, waLink } from "@/lib/site";
+import { SHOP_URL, shopLink, waLink, SELL_URL } from "@/lib/site";
 
 function SearchForm({ autoFocus = false, onSubmit }: { autoFocus?: boolean; onSubmit?: () => void }) {
   return (
@@ -106,7 +106,7 @@ export default function Navbar() {
             {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
           <Link
-            href="/#sell"
+            href={SELL_URL}
             className="hidden h-11 items-center rounded-full border border-cream/25 px-4 text-[14px] font-semibold text-cream transition hover:border-gold hover:text-amber sm:inline-flex"
           >
             Start selling
@@ -207,7 +207,7 @@ export default function Navbar() {
               Shop now
             </a>
             <Link
-              href="/#sell"
+              href={SELL_URL}
               onClick={() => setOpen(false)}
               tabIndex={open ? 0 : -1}
               className="flex items-center justify-center rounded-2xl border border-cream/25 py-3.5 text-[16px] font-semibold text-cream"
