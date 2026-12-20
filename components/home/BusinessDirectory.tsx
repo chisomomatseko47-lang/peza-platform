@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, Plus } from "lucide-react";
 import { STORE_SPOTLIGHTS } from "@/data/catalog";
-import { shopLink } from "@/lib/site";
+import { shopLink, SELL_URL } from "@/lib/site";
 import { BrandMark } from "./BrandLogo";
 import { SectionHeading } from "./SectionHeading";
 
@@ -53,7 +53,7 @@ export default function BusinessDirectory() {
           ))}
           <li>
             <Link
-              href="/#sell"
+              href={SELL_URL}
               className="group flex h-full flex-col justify-between rounded-[var(--radius-card)] border-2 border-dashed border-gold/60 bg-ivory p-6 transition hover:border-gold hover:bg-cream"
             >
               <div>

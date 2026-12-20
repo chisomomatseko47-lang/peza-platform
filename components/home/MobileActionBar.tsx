@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
-import { shopLink, waLink } from "@/lib/site";
+import { shopLink, waLink, SELL_URL } from "@/lib/site";
 
 /**
  * Mobile: thumb-reach action bar that appears once the hero CTAs scroll away.
@@ -36,7 +36,7 @@ export default function MobileActionBar() {
             Shop now
           </a>
           <Link
-            href="/#sell"
+            href={SELL_URL}
             tabIndex={show ? 0 : -1}
             className="flex h-12 flex-1 items-center justify-center rounded-xl border border-cream/25 text-[15px] font-semibold text-cream"
           >

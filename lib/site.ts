@@ -4,6 +4,8 @@
 
 export const SITE_URL = "https://www.peza.africa";
 export const SHOP_URL = "https://shop.peza.africa";
+/** Where every "Sell on Peza" / register button goes: seller sign-up on the shop. */
+export const SELL_URL = `${SHOP_URL}/sell`;
 
 /** Peza WhatsApp + phone line (confirmed by owner, Dec 2026). */
 export const WHATSAPP_NUMBER = "260573322357";
