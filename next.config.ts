@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Google still knows this old address and reports it as "Not found (404)".
+      { source: "/home", destination: "/", permanent: true },
       {
         // The old demo storefront lived at www.peza.africa/shop. The real
         // marketplace is shop.peza.africa, so send /shop (and anything under
